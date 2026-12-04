@@ -33,7 +33,10 @@ import {
   VoucherCode,
   voucherViewPermission,
 } from './cashBankConfig';
-import { Card, FlowTile, LinkRow, SectionHeader } from './components/ui';
+import { Card, LinkRow, SectionHeader } from '@/components/common';
+import { CATEGORY_ROUTES } from '@/screens/categories';
+import { REPORT_ROUTES } from '@/screens/reports';
+import { FlowTile } from './components/ui';
 
 type Props = CashBankScreenProps<'CashBankHome'>;
 
@@ -60,7 +63,7 @@ export const CashBankScreen: React.FC<Props> = ({ navigation }) => {
     () => CATEGORIES.filter(c => can(c.permission)),
     [can],
   );
-  const { counts, loading } = useVoucherCounts(visibleCodes, 'thisMonth');
+  const { counts, loading } = useVoucherCounts(visibleCodes, 'this_month');
   const [refreshing, setRefreshing] = useState(false);
 
   const now = new Date();
@@ -79,10 +82,16 @@ export const CashBankScreen: React.FC<Props> = ({ navigation }) => {
     navigation.navigate('VoucherList', { code });
 
   /** Báo cáo đã có trên mobile -> màn hình tương ứng */
-  const openReport = (id: string, titleKey: string) =>
-    id === 'cash-book-report'
-      ? navigation.navigate('CashBookReport')
-      : comingSoon(titleKey);
+  const openReport = (id: string, titleKey: string) => {
+    const route = REPORT_ROUTES[id];
+    return route ? navigation.navigate(route) : comingSoon(titleKey);
+  };
+
+  /** Danh mục đã có trên mobile -> màn hình tương ứng */
+  const openCategory = (id: string, titleKey: string) => {
+    const route = CATEGORY_ROUTES[id];
+    return route ? navigation.navigate(route) : comingSoon(titleKey);
+  };
 
   /** Nghiệp vụ chưa làm trên mobile */
   const comingSoon = (titleKey: string) =>
@@ -201,7 +210,7 @@ export const CashBankScreen: React.FC<Props> = ({ navigation }) => {
                 title={t(c.titleKey)}
                 icon={c.icon}
                 last={i === categories.length - 1}
-                onPress={() => comingSoon(c.titleKey)}
+                onPress={() => openCategory(c.id, c.titleKey)}
               />
             ))}
           </Card>

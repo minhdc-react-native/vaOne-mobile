@@ -1,8 +1,10 @@
 import React, { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { colors, radius, spacing } from '@/theme';
 import type { Voucher } from '@/types/voucher';
-import { formatDate, formatMoney } from '@/utils/format';
+import { formatDate } from '@/utils/format';
+import { useNumberFormat } from '@/hooks/useNumberFormat';
 import type { VoucherTypeConfig } from '../cashBankConfig';
 import { StatusBadge } from './ui';
 
@@ -19,7 +21,10 @@ interface Props {
   deleting?: boolean;
 }
 
-/** 1 dòng chứng từ: số CT, đối tượng, lý do, số tiền (+ thu / − chi) */
+/**
+ * 1 dòng chứng từ: số CT, đối tượng, lý do, tổng tiền (+ thu / − chi)
+ * và dòng tách Tiền trước thuế / Tiền thuế khi chứng từ có thuế.
+ */
 export const VoucherItem = memo<Props>(
   ({
     item,
@@ -30,10 +35,13 @@ export const VoucherItem = memo<Props>(
     onLongPress,
     deleting,
   }) => {
+    const { t } = useTranslation();
+    const { money } = useNumberFormat();
     const Icon = type.icon;
     const currency = item.currencyCode || baseCurrency;
     const foreign = currency !== baseCurrency;
-    const amount = item.totalAmount ?? item.amount ?? 0;
+    const tax = item.totalTaxAmount ?? 0;
+    const amount = item.totalAmount ?? (item.amount ?? 0) + tax;
     const sign = type.direction === 'in' ? '+' : '−';
 
     return (
@@ -61,7 +69,7 @@ export const VoucherItem = memo<Props>(
               </Text>
               <Text style={[styles.amount, { color: type.color }]}>
                 {sign}
-                {formatMoney(amount, currency)}
+                {money(amount, currency)}
                 {foreign ? ` ${currency}` : ''}
               </Text>
             </View>
@@ -75,10 +83,26 @@ export const VoucherItem = memo<Props>(
                 {item.reason}
               </Text>
             ) : null}
+            {tax ? (
+              <View style={styles.breakdown}>
+                <Text style={styles.breakdownText} numberOfLines={1}>
+                  {t('cashBank.voucher.amountBeforeTax')}{' '}
+                  <Text style={styles.breakdownValue}>
+                    {money(item.amount, currency)}
+                  </Text>
+                </Text>
+                <Text style={styles.breakdownText} numberOfLines={1}>
+                  {t('cashBank.voucher.taxAmount')}{' '}
+                  <Text style={styles.breakdownValue}>
+                    {money(tax, currency)}
+                  </Text>
+                </Text>
+              </View>
+            ) : null}
             <View style={[styles.line, styles.footer]}>
               <Text style={styles.meta} numberOfLines={1}>
                 {foreign && item.totalAmountLC
-                  ? `≈ ${formatMoney(item.totalAmountLC)} ${baseCurrency}`
+                  ? `≈ ${money(item.totalAmountLC)} ${baseCurrency}`
                   : item.partnerCode ?? ''}
               </Text>
               <StatusBadge status={item.status} />
@@ -129,6 +153,21 @@ const styles = StyleSheet.create({
   amount: { fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] },
   partner: { fontSize: 14, color: colors.text, marginTop: 2 },
   reason: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
+  breakdown: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: spacing.md,
+    marginTop: spacing.xs + 2,
+    paddingTop: spacing.xs + 2,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.divider,
+  },
+  breakdownText: { fontSize: 12, color: colors.textMuted },
+  breakdownValue: {
+    color: colors.textSecondary,
+    fontWeight: '600',
+    fontVariant: ['tabular-nums'],
+  },
   footer: { marginTop: spacing.sm },
   meta: { flex: 1, fontSize: 12, color: colors.textMuted },
 });

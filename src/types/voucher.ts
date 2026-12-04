@@ -21,6 +21,29 @@ export interface VoucherDetail {
   description?: string;
 }
 
+/** Bám theo web: ITaxDetail (chỉ các trường app hiển thị) */
+export interface TaxDetail {
+  id: string;
+  taxCategoryCode?: string;
+  itemName?: string;
+  taxPartnerName?: string;
+  taxCode?: string;
+  description?: string;
+  daCode?: string;
+  caCode?: string;
+  amountWithoutTax?: number;
+  amountWithoutTaxLC?: number;
+  taxPercentage?: number;
+  taxAmount?: number;
+  taxAmountLC?: number;
+  invoiceTemplate?: string;
+  invoiceSymbol?: string;
+  invoiceNo?: string;
+  invoiceDate?: string;
+  partnerCode?: string;
+  partnerName?: string;
+}
+
 export interface Voucher {
   id: string;
   voucherCode: string;
@@ -40,12 +63,16 @@ export interface Voucher {
   attachedDocCount?: string;
   amount?: number;
   amountLC?: number;
+  totalTaxAmount?: number;
+  totalTaxAmountLC?: number;
   totalAmount?: number;
   totalAmountLC?: number;
   status: VoucherStatus;
   userNewCode?: string;
   dateNew?: string;
   details?: VoucherDetail[];
+  /** Chi tiết thuế (web: ITaxDetail) — chỉ có khi chứng từ có thuế */
+  taxDetails?: TaxDetail[];
 }
 
 export interface FilterCondition {

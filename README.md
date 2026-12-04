@@ -124,3 +124,14 @@ Bám `features/cash-bank/cash-bank-config.ts` của web. Stack riêng: `CashBank
 - Danh sách dài (chứng từ, hóa đơn...): dùng `FlatList` tối ưu hoặc `@shopify/flash-list`, không dùng `ScrollView` + `map`.
 - Lấy state zustand bằng selector: `useAuthStore(s => s.user)`, không destructure cả store.
 - Android release đã bật R8 (`minifyEnabled` + `shrinkResources`).
+
+
+Lệnh nâng version
+
+yarn version:show            # vaOne 1.0.0 (build 1)
+yarn version:build           # chỉ tăng build: 1.0.0 (2), dùng khi đẩy lại cùng version
+yarn version:bump patch      # 1.0.1 + tăng build   (sửa lỗi)
+yarn version:bump minor      # 1.1.0 + tăng build   (thêm tính năng)
+yarn version:bump major      # 2.0.0 + tăng build
+yarn version:set 1.5.0       # đặt version cụ thể + tăng build
+yarn version:sync            # dùng sau khi sửa version.json bằng tay

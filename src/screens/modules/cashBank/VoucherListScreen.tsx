@@ -7,7 +7,6 @@ import {
   ListRenderItem,
   Platform,
   RefreshControl,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -15,15 +14,15 @@ import {
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Inbox, Search } from '@/theme/icons';
-import { AppButton, EmptyState } from '@/components/common';
+import { AppButton, EmptyState, TimeRangeSelect } from '@/components/common';
 import { useVoucherList } from '@/services/voucherService';
 import { useAuthStore } from '@/store/authStore';
 import { colors, radius, spacing } from '@/theme';
 import type { CashBankScreenProps } from '@/navigation/types';
 import type { Voucher, VoucherStatus } from '@/types/voucher';
-import { PERIOD_KEYS, PeriodKey } from '@/utils/format';
+import type { TimeRangeKey } from '@/utils/timeRange';
 import { VOUCHER_TYPES } from './cashBankConfig';
-import { Chip } from './components/ui';
+import { Chip } from '@/components/common';
 import { VoucherItem } from './components/VoucherItem';
 import { useVoucherDelete } from './hooks/useVoucherDelete';
 
@@ -54,7 +53,7 @@ const VoucherListScreen: React.FC<Props> = ({ navigation, route }) => {
     s => s.selectedOrgUnit?.currencyCode ?? 'VND',
   );
   const [keyword, setKeyword] = useState('');
-  const [period, setPeriod] = useState<PeriodKey>('all');
+  const [period, setPeriod] = useState<TimeRangeKey>('all');
   const [status, setStatus] = useState<StatusFilter>('all');
   const quickSearch = useDebounced(keyword.trim());
 
@@ -207,20 +206,12 @@ const VoucherListScreen: React.FC<Props> = ({ navigation, route }) => {
             clearButtonMode="while-editing"
           />
         </View>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.chips}
-        >
-          {PERIOD_KEYS.map(k => (
-            <Chip
-              key={k}
-              label={t(`cashBank.period.${k}`)}
-              active={period === k}
-              onPress={() => setPeriod(k)}
-            />
-          ))}
-        </ScrollView>
+        <TimeRangeSelect
+          value={period}
+          onChange={setPeriod}
+          allowAll
+          style={styles.timeRange}
+        />
         <View style={styles.statusRow}>
           {STATUS_FILTERS.map(s => (
             <Chip
@@ -303,7 +294,7 @@ const styles = StyleSheet.create({
     color: colors.text,
     paddingVertical: 0,
   },
-  chips: { gap: spacing.sm, paddingHorizontal: spacing.lg },
+  timeRange: { marginHorizontal: spacing.lg },
   statusRow: {
     flexDirection: 'row',
     alignItems: 'center',

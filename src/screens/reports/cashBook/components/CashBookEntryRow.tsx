@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { ArrowDownLeft, ArrowUpRight, ChevronRight } from '@/theme/icons';
 import { colors, radius, spacing } from '@/theme';
-import { formatMoney } from '@/utils/format';
+import { useNumberFormat } from '@/hooks/useNumberFormat';
 import type { CashBookEntry } from '../cashBookUtils';
 
 interface Props {
@@ -19,6 +19,7 @@ interface Props {
 export const CashBookEntryRow = memo<Props>(
   ({ item, currencyCode, baseCurrency, first, last, onPress }) => {
     const { t } = useTranslation();
+    const { money } = useNumberFormat();
     const isIn = item.direction === 'in';
     const Icon = isIn ? ArrowDownLeft : ArrowUpRight;
     const tone = isIn ? colors.success : colors.primary;
@@ -54,7 +55,7 @@ export const CashBookEntryRow = memo<Props>(
             </Text>
             <Text style={[styles.amount, { color: tone }]} numberOfLines={1}>
               {isIn ? '+' : '−'}
-              {formatMoney(item.amount, baseCurrency)}
+              {money(item.amount, baseCurrency)}
             </Text>
           </View>
           {item.description ? (
@@ -67,16 +68,16 @@ export const CashBookEntryRow = memo<Props>(
               {item.partnerName ?? ''}
             </Text>
             <Text style={styles.balance} numberOfLines={1}>
-              {t('cashBank.cashBook.balanceShort')}{' '}
-              {formatMoney(item.balance, baseCurrency)}
+              {t('reports.cashBook.balanceShort')}{' '}
+              {money(item.balance, baseCurrency, { keepZero: true })}
             </Text>
           </View>
           {item.foreignAmount !== undefined ? (
             <Text style={styles.foreign} numberOfLines={1}>
               {isIn ? '+' : '−'}
-              {formatMoney(item.foreignAmount, currencyCode)} {currencyCode} ·{' '}
-              {t('cashBank.cashBook.balanceShort')}{' '}
-              {formatMoney(item.foreignBalance, currencyCode)}
+              {money(item.foreignAmount, currencyCode)} {currencyCode} ·{' '}
+              {t('reports.cashBook.balanceShort')}{' '}
+              {money(item.foreignBalance, currencyCode, { keepZero: true })}
             </Text>
           ) : null}
         </View>

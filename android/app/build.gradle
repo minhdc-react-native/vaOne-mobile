@@ -64,6 +64,12 @@ def enableProguardInReleaseBuilds = true
  *
  * For example, to use the international variant, you can use:
  * `def jscFlavor = io.github.react-native-community:jsc-android-intl:2026004.+`
+
+/**
+ * Version lấy từ version.json ở thư mục gốc (nguồn duy nhất cho iOS / Android / app).
+ * Đổi version: `yarn version:bump patch|minor|major`, `yarn version:build`...
+ */
+def appVersion = new groovy.json.JsonSlurper().parse(rootProject.file("../version.json"))
  *
  * The international variant includes ICU i18n library and necessary data
  * allowing to use e.g. `Date.toLocaleString` and `String.localeCompare` that
@@ -79,11 +85,11 @@ android {
 
     namespace "com.vaonemobile"
     defaultConfig {
-        applicationId "com.vaonemobile"
+        applicationId "com.vacom.vaone.vn"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode appVersion.buildNumber as Integer
+        versionName appVersion.version as String
     }
     signingConfigs {
         debug {

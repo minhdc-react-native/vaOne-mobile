@@ -143,7 +143,7 @@ export const REPORTS: LinkItem[] = [
   'trial-balance-report',
 ].map(id => ({
   id,
-  titleKey: `cashBank.reports.${id}`,
+  titleKey: `reports.titles.${id}`,
   icon: id === 'bank-deposit-book-report' ? Landmark : BookOpenText,
 }));
 

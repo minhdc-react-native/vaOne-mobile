@@ -11,28 +11,28 @@ import {
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, Inbox, Wallet } from '@/theme/icons';
-import { AppButton, EmptyState } from '@/components/common';
+import {
+  AppButton,
+  Chip,
+  EmptyState,
+  TimeRangeSelect,
+} from '@/components/common';
 import { useCashAccounts, useCashBookReport } from '@/services/reportService';
 import { useAuthStore } from '@/store/authStore';
 import { colors, radius, spacing } from '@/theme';
-import type { CashBankScreenProps } from '@/navigation/types';
+import type { NavigationProp, ParamListBase } from '@react-navigation/native';
+import type { ReportScreenProps } from '@/navigation/types';
 import type { Account } from '@/types/report';
-import { formatDate, getPeriodRange, PeriodKey } from '@/utils/format';
-import { Chip } from '../components/ui';
+import { formatDate } from '@/utils/format';
+import { getTimeRange, TimeRangeKey } from '@/utils/timeRange';
 import { buildCashBookGroups, CashBookEntry } from './cashBookUtils';
 import { AccountPickerSheet } from './components/AccountPickerSheet';
 import { CashBookEntryRow } from './components/CashBookEntryRow';
 import { CashBookSummary } from './components/CashBookSummary';
 
-type Props = CashBankScreenProps<'CashBookReport'>;
+type Props = ReportScreenProps<'CashBookReport'>;
 
-/** Báo cáo theo kỳ bắt buộc có ngày -> không có "Tất cả" */
-const REPORT_PERIODS: PeriodKey[] = [
-  'thisMonth',
-  'lastMonth',
-  'thisQuarter',
-  'thisYear',
-];
+const VOUCHER_DETAIL_ROUTE = 'VoucherDetail';
 
 /** Ưu tiên 1111 (Tiền Việt Nam), sau đó TK chi tiết đầu tiên */
 const pickDefaultAccount = (list: Account[]) =>
@@ -45,7 +45,7 @@ const CashBookReportScreen: React.FC<Props> = ({ navigation }) => {
     s => s.selectedOrgUnit?.currencyCode ?? 'VND',
   );
 
-  const [period, setPeriod] = useState<PeriodKey>('thisMonth');
+  const [period, setPeriod] = useState<TimeRangeKey>('this_month');
   const [account, setAccount] = useState<Account | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [groupKey, setGroupKey] = useState<string | null>(null);
@@ -63,13 +63,19 @@ const CashBookReportScreen: React.FC<Props> = ({ navigation }) => {
     }
   }, [account, accounts]);
 
-  const range = getPeriodRange(period)!;
+  // Báo cáo bắt buộc có ngày -> combo không có "Tất cả", range luôn có giá trị
+  const range = getTimeRange(period)!;
   const params = useMemo(
     () =>
       account
-        ? { from: range.from, to: range.to, accountCode: account.code }
+        ? {
+            time: period,
+            from: range.from,
+            to: range.to,
+            accountCode: account.code,
+          }
         : null,
-    [account, range.from, range.to],
+    [account, period, range.from, range.to],
   );
   const report = useCashBookReport(params);
 
@@ -89,13 +95,17 @@ const CashBookReportScreen: React.FC<Props> = ({ navigation }) => {
     setGroupKey(null);
   }, [params]);
 
+  // Báo cáo dùng chung: chỉ mở được chứng từ khi stack phân hệ hiện tại có màn VoucherDetail
+  const canOpenVoucher = (
+    navigation.getState().routeNames as string[]
+  ).includes(VOUCHER_DETAIL_ROUTE);
   const openVoucher = useCallback(
     (e: CashBookEntry) =>
       e.voucher &&
-      navigation.navigate('VoucherDetail', {
-        id: e.voucher.id,
-        code: e.voucher.code,
-      }),
+      (navigation as unknown as NavigationProp<ParamListBase>).navigate(
+        VOUCHER_DETAIL_ROUTE,
+        { id: e.voucher.id, code: e.voucher.code },
+      ),
     [navigation],
   );
 
@@ -115,10 +125,10 @@ const CashBookReportScreen: React.FC<Props> = ({ navigation }) => {
         baseCurrency={baseCurrency}
         first={index === 0}
         last={index === section.data.length - 1}
-        onPress={openVoucher}
+        onPress={canOpenVoucher ? openVoucher : undefined}
       />
     ),
-    [baseCurrency, group?.currencyCode, openVoucher],
+    [baseCurrency, canOpenVoucher, group?.currencyCode, openVoucher],
   );
 
   const filters = (
@@ -131,38 +141,23 @@ const CashBookReportScreen: React.FC<Props> = ({ navigation }) => {
           <Wallet size={18} color={colors.primary} />
         </View>
         <View style={styles.flex}>
-          <Text style={styles.fundLabel}>{t('cashBank.cashBook.fund')}</Text>
+          <Text style={styles.fundLabel}>{t('reports.cashBook.fund')}</Text>
           <Text style={styles.fundValue} numberOfLines={1}>
             {account
               ? `${account.code} - ${account.name}`
               : accountsQuery.isLoading
               ? t('common.loading')
-              : t('cashBank.cashBook.selectFund')}
+              : t('reports.cashBook.selectFund')}
           </Text>
         </View>
         <ChevronDown size={20} color={colors.textSecondary} />
       </Pressable>
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.chips}
-      >
-        {REPORT_PERIODS.map(k => (
-          <Chip
-            key={k}
-            label={t(`cashBank.period.${k}`)}
-            active={period === k}
-            onPress={() => setPeriod(k)}
-          />
-        ))}
-      </ScrollView>
-      <Text style={styles.range}>
-        {t('cashBank.cashBook.range', {
-          from: formatDate(range.from),
-          to: formatDate(range.to),
-        })}
-      </Text>
+      <TimeRangeSelect
+        value={period}
+        onChange={setPeriod}
+        style={styles.timeRange}
+      />
     </View>
   );
 
@@ -194,7 +189,7 @@ const CashBookReportScreen: React.FC<Props> = ({ navigation }) => {
       />
       {group.entryCount > 0 ? (
         <Text style={styles.listTitle}>
-          {t('cashBank.cashBook.transactions')}
+          {t('reports.cashBook.transactions')}
         </Text>
       ) : null}
     </View>
@@ -229,8 +224,8 @@ const CashBookReportScreen: React.FC<Props> = ({ navigation }) => {
       return (
         <EmptyState
           icon={Wallet}
-          title={t('cashBank.cashBook.noFund')}
-          description={t('cashBank.cashBook.noFundDesc')}
+          title={t('reports.cashBook.noFund')}
+          description={t('reports.cashBook.noFundDesc')}
         />
       );
     }
@@ -246,8 +241,8 @@ const CashBookReportScreen: React.FC<Props> = ({ navigation }) => {
         ListEmptyComponent={
           <EmptyState
             icon={Inbox}
-            title={t('cashBank.cashBook.empty')}
-            description={t('cashBank.cashBook.emptyDesc')}
+            title={t('reports.cashBook.empty')}
+            description={t('reports.cashBook.emptyDesc')}
           />
         }
         stickySectionHeadersEnabled={false}
@@ -320,12 +315,7 @@ const styles = StyleSheet.create({
   },
   fundLabel: { fontSize: 12, color: colors.textMuted },
   fundValue: { fontSize: 15, fontWeight: '600', color: colors.text },
-  chips: { paddingHorizontal: spacing.lg, gap: spacing.sm },
-  range: {
-    paddingHorizontal: spacing.lg,
-    fontSize: 12,
-    color: colors.textSecondary,
-  },
+  timeRange: { marginHorizontal: spacing.lg },
   list: { padding: spacing.lg, paddingBottom: spacing.xxl, flexGrow: 1 },
   headerBlock: { gap: spacing.md },
   groupChips: { gap: spacing.sm },

@@ -1,38 +1,23 @@
 import { useQuery } from '@tanstack/react-query';
 import { useAuthStore } from '@/store/authStore';
 import type {
-  Account,
   CashBookParameter,
   CashBookRow,
   ReportResponse,
 } from '@/types/report';
+import { flattenAccountTree } from '@/utils/accountTree';
+import { accountService } from './accountService';
 import { api } from './api/client';
 
 /** Prefix tài khoản tiền mặt (giống web: filter startWith "111") */
 export const CASH_ACCOUNT_PREFIX = '111';
 
-const flattenTree = (nodes: Account[] = []): Account[] =>
-  nodes.flatMap(n => [n, ...flattenTree(n.children)]);
-
 export const reportService = {
-  /** Cây tài khoản đang sử dụng (web: accountService.filterAccount) */
+  /** Tài khoản đang sử dụng, đã trải phẳng (web: accountService.filterAccount) */
   getActiveAccounts: (quickSearch = '') =>
-    api
-      .post<Account[]>('/api/app/account/tree', {
-        quickSearch,
-        filterConditions: [
-          {
-            id: 'isActiveId',
-            columnName: 'isActive',
-            columnType: 'bool',
-            operator: '=',
-            value: true,
-            hidden: true,
-          },
-        ],
-        sorterConditions: [],
-      })
-      .then(flattenTree),
+    accountService
+      .getTree({ quickSearch, activeOnly: true })
+      .then(tree => flattenAccountTree(tree).map(r => r.account)),
 
   /** Web: cashBookReportService.getReport */
   getCashBook: (parameter: CashBookParameter) =>
@@ -64,14 +49,14 @@ export const useCashAccounts = () => {
 
 /** Sổ quỹ tiền mặt; chỉ chạy khi đã chọn tài khoản */
 export const useCashBookReport = (
-  p: Pick<CashBookParameter, 'from' | 'to' | 'accountCode'> | null,
+  p: Pick<CashBookParameter, 'time' | 'from' | 'to' | 'accountCode'> | null,
 ) => {
   const orgId = useOrgUnitId();
   return useQuery({
     queryKey: ['report', orgId, 'cash-book', p],
     queryFn: () =>
       reportService.getCashBook({
-        time: '',
+        time: p!.time,
         from: p!.from,
         to: p!.to,
         accountCode: p!.accountCode,

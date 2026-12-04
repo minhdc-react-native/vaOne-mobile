@@ -15,6 +15,8 @@ interface Props extends TextInputProps {
   error?: string;
   icon?: IconType;
   isPassword?: boolean;
+  /** Hiện dấu * cạnh nhãn */
+  required?: boolean;
 }
 
 export const AppTextInput: React.FC<Props> = ({
@@ -22,6 +24,7 @@ export const AppTextInput: React.FC<Props> = ({
   error,
   icon: Icon,
   isPassword,
+  required,
   style,
   ...rest
 }) => {
@@ -30,10 +33,16 @@ export const AppTextInput: React.FC<Props> = ({
 
   return (
     <View style={styles.container}>
-      {label ? <Text style={styles.label}>{label}</Text> : null}
+      {label ? (
+        <Text style={styles.label}>
+          {label}
+          {required ? <Text style={styles.required}> *</Text> : null}
+        </Text>
+      ) : null}
       <View
         style={[
           styles.inputWrap,
+          rest.multiline && styles.multilineWrap,
           focused && styles.focused,
           !!error && styles.errorBorder,
         ]}
@@ -44,13 +53,17 @@ export const AppTextInput: React.FC<Props> = ({
           secureTextEntry={isPassword && hidden}
           autoCapitalize="none"
           autoCorrect={false}
-          onFocus={() => setFocused(true)}
+          {...rest}
+          // Đặt sau {...rest} để onFocus/onBlur truyền vào không ghi đè trạng thái viền
+          onFocus={e => {
+            setFocused(true);
+            rest.onFocus?.(e);
+          }}
           onBlur={e => {
             setFocused(false);
             rest.onBlur?.(e);
           }}
-          style={[styles.input, style]}
-          {...rest}
+          style={[styles.input, rest.multiline && styles.multiline, style]}
         />
         {isPassword ? (
           <Pressable onPress={() => setHidden(h => !h)} hitSlop={10}>
@@ -86,6 +99,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     gap: spacing.sm,
   },
+  multilineWrap: {
+    height: undefined,
+    minHeight: 96,
+    alignItems: 'flex-start',
+    paddingVertical: spacing.sm,
+  },
+  multiline: { minHeight: 80, textAlignVertical: 'top' },
+  required: { color: colors.danger },
   focused: { borderColor: colors.primary },
   errorBorder: { borderColor: colors.danger },
   input: { flex: 1, fontSize: 15, color: colors.text, paddingVertical: 0 },

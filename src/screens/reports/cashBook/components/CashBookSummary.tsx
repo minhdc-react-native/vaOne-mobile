@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { colors, radius, spacing } from '@/theme';
-import { formatMoney } from '@/utils/format';
+import { useNumberFormat } from '@/hooks/useNumberFormat';
 
 interface Props {
   opening: number;
@@ -23,11 +23,13 @@ export const CashBookSummary: React.FC<Props> = ({
   entryCount,
 }) => {
   const { t } = useTranslation();
-  const money = (v: number) => formatMoney(v, currencyCode);
+  const { money: fmtMoney } = useNumberFormat();
+  // Thẻ tổng: số 0 vẫn hiện "0" (displayZero mặc định là rỗng)
+  const money = (v: number) => fmtMoney(v, currencyCode, { keepZero: true });
 
   return (
     <View style={styles.card}>
-      <Text style={styles.label}>{t('cashBank.cashBook.closing')}</Text>
+      <Text style={styles.label}>{t('reports.cashBook.closing')}</Text>
       <View style={styles.closingRow}>
         <Text style={styles.closing} numberOfLines={1} adjustsFontSizeToFit>
           {money(closing)}
@@ -35,19 +37,19 @@ export const CashBookSummary: React.FC<Props> = ({
         <Text style={styles.currency}>{currencyCode}</Text>
       </View>
       <Text style={styles.count}>
-        {t('cashBank.cashBook.entryCount', { count: entryCount })}
+        {t('reports.cashBook.entryCount', { count: entryCount })}
       </Text>
 
       <View style={styles.grid}>
-        <Stat label={t('cashBank.cashBook.opening')} value={money(opening)} />
+        <Stat label={t('reports.cashBook.opening')} value={money(opening)} />
         <View style={styles.sep} />
         <Stat
-          label={t('cashBank.cashBook.receipt')}
+          label={t('reports.cashBook.receipt')}
           value={`+${money(totalReceipt)}`}
         />
         <View style={styles.sep} />
         <Stat
-          label={t('cashBank.cashBook.payment')}
+          label={t('reports.cashBook.payment')}
           value={`−${money(totalPayment)}`}
         />
       </View>

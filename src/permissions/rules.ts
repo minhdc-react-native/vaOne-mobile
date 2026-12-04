@@ -21,6 +21,12 @@ export const voucherPermission = (code: string, action: VoucherAction) =>
 const views = (codes: string[]) => codes.map(c => voucherPermission(c, 'View'));
 
 export const PERMISSIONS = {
+  /** Danh mục Hệ thống tài khoản (web: Account_Management_*) */
+  Account: {
+    View: 'VaOneApi.Accounts.View',
+    Update: 'VaOneApi.Accounts.Update',
+    Delete: 'VaOneApi.Accounts.Delete',
+  },
   CashOutExchange: 'VaOneApi.CashOutExchange.Execute',
   InventoryCostCalculate: 'VaOneApi.InventoryCosts.Calculate',
   FixedAssetDepreciationCalculate: 'VaOneApi.FixedAssetDepreciations.Calculate',

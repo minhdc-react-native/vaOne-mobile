@@ -20,6 +20,7 @@ import {
   LanguageSwitcher,
 } from '@/components/common';
 import { ApiError } from '@/services/api/client';
+import { APP_VERSION_LABEL } from '@/config/appVersion';
 import { authService } from '@/services/authService';
 import { useAuthStore } from '@/store/authStore';
 import { colors, radius, spacing } from '@/theme';
@@ -222,7 +223,7 @@ const LoginScreen: React.FC = () => {
           </View>
 
           <Text style={styles.version}>
-            {t('common.version', { version: 'vaOne 1.0.0' })}
+            {t('common.version', { version: `vaOne ${APP_VERSION_LABEL}` })}
           </Text>
         </ScrollView>
       </KeyboardAvoidingView>

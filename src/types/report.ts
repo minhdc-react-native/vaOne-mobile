@@ -5,16 +5,8 @@ export interface ReportResponse<T = Record<string, unknown>> {
   parameter: Record<string, unknown>;
 }
 
-/** Tài khoản kế toán (chỉ các trường app dùng) — web: IAccount */
-export interface Account {
-  id: string;
-  code: string;
-  name: string;
-  isActive: boolean;
-  isForeignCurrency?: boolean;
-  isEndItem?: boolean;
-  children?: Account[];
-}
+/** Tài khoản kế toán — dùng chung kiểu của danh mục */
+export type { Account } from './account';
 
 /** Tham số gửi lên POST /api/app/report/cash-book-report */
 export interface CashBookParameter {

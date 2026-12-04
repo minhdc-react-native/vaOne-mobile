@@ -14,7 +14,7 @@ import type {
   VoucherPage,
   VoucherStatus,
 } from '@/types/voucher';
-import { getPeriodRange, PeriodKey } from '@/utils/format';
+import { getTimeRange, TimeRangeKey } from '@/utils/timeRange';
 import { api } from './api/client';
 
 /** Giống web: src/api/services/voucher.service.ts */
@@ -28,7 +28,7 @@ export const voucherService = {
 
 export interface VoucherQuery {
   voucherCode: string;
-  period: PeriodKey;
+  period: TimeRangeKey;
   status?: VoucherStatus;
   quickSearch?: string;
 }
@@ -50,7 +50,7 @@ const buildFilters = ({
       hidden: true,
     },
   ];
-  const range = getPeriodRange(period);
+  const range = getTimeRange(period);
   if (range) {
     filters.push(
       {
@@ -125,7 +125,7 @@ export const useVoucherDetail = (id: string) => {
 };
 
 /** Số chứng từ trong tháng của từng loại (chỉ lấy `total`, count = 1) */
-export const useVoucherCounts = (codes: string[], period: PeriodKey) => {
+export const useVoucherCounts = (codes: string[], period: TimeRangeKey) => {
   const orgId = useOrgUnitId();
   return useQueries({
     queries: codes.map(code => ({

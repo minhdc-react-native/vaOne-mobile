@@ -1,5 +1,5 @@
 import type { CashBookRow } from '@/types/report';
-import { VOUCHER_TYPES, VoucherCode } from '../cashBankConfig';
+import { hasVoucherDetail, VoucherDetailCode } from '@/constants/vouchers';
 
 /**
  * Xử lý dữ liệu sổ quỹ cho mobile. Server đã tính sẵn số dư lũy kế
@@ -40,7 +40,7 @@ export interface CashBookEntry {
   foreignAmount?: number;
   foreignBalance?: number;
   /** Mở được chứng từ trên mobile? */
-  voucher?: { id: string; code: VoucherCode };
+  voucher?: { id: string; code: VoucherDetailCode };
 }
 
 export interface CashBookSection {
@@ -103,7 +103,6 @@ export const buildCashBookGroups = (
         return; // dòng tiêu đề / cộng nhóm khác
       }
       const direction = row.receiptVoucherNo || receipt ? 'in' : 'out';
-      const code = row.voucherCode as VoucherCode | undefined;
       entries.push({
         key: `${gi}:${i}:${row.voucherOrderId ?? row.id ?? ''}`,
         date: (row.postingDate || row.voucherDate || '').slice(0, 10),
@@ -120,8 +119,8 @@ export const buildCashBookGroups = (
           : undefined,
         foreignBalance: isForeign ? num(row.balanceAmount) : undefined,
         voucher:
-          code && VOUCHER_TYPES[code] && row.voucherOrderId
-            ? { id: row.voucherOrderId, code }
+          hasVoucherDetail(row.voucherCode) && row.voucherOrderId
+            ? { id: row.voucherOrderId, code: row.voucherCode }
             : undefined,
       });
     });

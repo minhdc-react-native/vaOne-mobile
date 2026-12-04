@@ -15,11 +15,13 @@ import { useVoucherDetail } from '@/services/voucherService';
 import { useAuthStore } from '@/store/authStore';
 import { colors, radius, spacing } from '@/theme';
 import type { CashBankScreenProps } from '@/navigation/types';
-import type { VoucherDetail } from '@/types/voucher';
-import { formatDate, formatMoney } from '@/utils/format';
+import type { TaxDetail, VoucherDetail } from '@/types/voucher';
+import { formatDate } from '@/utils/format';
+import { useNumberFormat } from '@/hooks/useNumberFormat';
 import { VOUCHER_TYPES } from './cashBankConfig';
 import { useVoucherDelete } from './hooks/useVoucherDelete';
-import { Card, SectionHeader, StatusBadge } from './components/ui';
+import { Card, SectionHeader } from '@/components/common';
+import { StatusBadge } from './components/ui';
 
 type Props = CashBankScreenProps<'VoucherDetail'>;
 
@@ -37,6 +39,7 @@ const InfoRow: React.FC<{ label: string; value?: string | null }> = ({
 /** Xem chứng từ (chỉ đọc): thông tin chung + hạch toán Nợ/Có */
 const VoucherDetailScreen: React.FC<Props> = ({ navigation, route }) => {
   const { t } = useTranslation();
+  const { fmt, money } = useNumberFormat();
   const { id, code } = route.params;
   const type = VOUCHER_TYPES[code];
   const baseCurrency = useAuthStore(
@@ -76,7 +79,67 @@ const VoucherDetailScreen: React.FC<Props> = ({ navigation, route }) => {
 
   const currency = v.currencyCode || baseCurrency;
   const foreign = currency !== baseCurrency;
-  const amount = v.totalAmount ?? v.amount ?? 0;
+  const tax = v.totalTaxAmount ?? 0;
+  const amount = v.totalAmount ?? (v.amount ?? 0) + tax;
+  const taxDetails = v.taxDetails ?? [];
+
+  /** 1 dòng thuế: mã thuế + thuế suất, tiền thuế, tiền trước thuế, TK, hóa đơn, đối tượng */
+  const renderTaxLine = (d: TaxDetail, i: number) => {
+    const invoice = [
+      d.invoiceSymbol,
+      d.invoiceNo
+        ? t('cashBank.voucher.invoiceNumber', { no: d.invoiceNo })
+        : null,
+      d.invoiceDate ? formatDate(d.invoiceDate) : null,
+    ].filter(Boolean);
+    const partner = d.taxPartnerName || d.partnerName;
+    return (
+      <View
+        key={d.id ?? i}
+        style={[styles.line, i < taxDetails.length - 1 && styles.lineDivider]}
+      >
+        <View style={styles.accounts}>
+          <Text style={styles.account} numberOfLines={1}>
+            {d.taxCategoryCode || '—'}
+          </Text>
+          {d.taxPercentage !== undefined && d.taxPercentage !== null ? (
+            <Text style={styles.taxRate}>
+              {t('cashBank.voucher.taxRate', { rate: d.taxPercentage })}
+            </Text>
+          ) : null}
+          <View style={styles.flex} />
+          <Text style={styles.lineAmount}>{money(d.taxAmount, currency)}</Text>
+        </View>
+        <Text style={styles.lineMeta}>
+          {t('cashBank.voucher.amountBeforeTax')}{' '}
+          <Text style={styles.lineMetaValue}>
+            {money(d.amountWithoutTax, currency)}
+          </Text>
+          {d.daCode || d.caCode
+            ? `  ·  ${t('cashBank.voucher.debit')} ${d.daCode || '—'} / ${t(
+                'cashBank.voucher.credit',
+              )} ${d.caCode || '—'}`
+            : ''}
+        </Text>
+        {d.itemName || d.description ? (
+          <Text style={styles.lineDesc}>{d.itemName || d.description}</Text>
+        ) : null}
+        {invoice.length ? (
+          <Text style={styles.lineMeta} numberOfLines={1}>
+            {t('cashBank.voucher.invoice')}: {invoice.join(' · ')}
+          </Text>
+        ) : null}
+        {partner ? (
+          <Text style={styles.lineMeta} numberOfLines={2}>
+            {partner}
+            {d.taxCode
+              ? ` · ${t('cashBank.voucher.taxCode')} ${d.taxCode}`
+              : ''}
+          </Text>
+        ) : null}
+      </View>
+    );
+  };
   const Icon = type.icon;
   const details = v.details ?? [];
 
@@ -103,9 +166,7 @@ const VoucherDetailScreen: React.FC<Props> = ({ navigation, route }) => {
             {d.caCode || '—'}
           </Text>
           <View style={styles.flex} />
-          <Text style={styles.lineAmount}>
-            {formatMoney(d.amount, currency)}
-          </Text>
+          <Text style={styles.lineAmount}>{money(d.amount, currency)}</Text>
         </View>
         {d.description ? (
           <Text style={styles.lineDesc}>{d.description}</Text>
@@ -141,13 +202,20 @@ const VoucherDetailScreen: React.FC<Props> = ({ navigation, route }) => {
         <Text style={styles.heroDate}>{formatDate(v.voucherDate)}</Text>
         <Text style={[styles.heroAmount, { color: type.color }]}>
           {type.direction === 'in' ? '+' : '−'}
-          {formatMoney(amount, currency)} {currency}
+          {money(amount, currency, { keepZero: true })} {currency}
         </Text>
+        {tax ? (
+          <Text style={styles.heroSub}>
+            {t('cashBank.voucher.amountBeforeTax')} {money(v.amount, currency)}
+            {'  ·  '}
+            {t('cashBank.voucher.taxAmount')} {money(tax, currency)}
+          </Text>
+        ) : null}
         {foreign ? (
           <Text style={styles.heroSub}>
             {t('cashBank.voucher.exchange', {
-              rate: formatMoney(v.exchangeRate, 'USD'),
-              amount: formatMoney(v.totalAmountLC ?? v.amountLC),
+              rate: fmt(v.exchangeRate, 'exchange'),
+              amount: money(v.totalAmountLC ?? v.amountLC),
               base: baseCurrency,
             })}
           </Text>
@@ -211,13 +279,52 @@ const VoucherDetailScreen: React.FC<Props> = ({ navigation, route }) => {
         ) : (
           <Text style={styles.noLines}>{t('cashBank.voucher.noEntries')}</Text>
         )}
-        <View style={styles.totalRow}>
-          <Text style={styles.totalLabel}>{t('cashBank.voucher.total')}</Text>
-          <Text style={[styles.totalValue, { color: type.color }]}>
-            {formatMoney(amount, currency)} {currency}
-          </Text>
+        <View style={styles.totals}>
+          {tax ? (
+            <>
+              <View style={styles.subTotalRow}>
+                <Text style={styles.subTotalLabel}>
+                  {t('cashBank.voucher.amountBeforeTax')}
+                </Text>
+                <Text style={styles.subTotalValue}>
+                  {money(v.amount, currency)}
+                </Text>
+              </View>
+              <View style={styles.subTotalRow}>
+                <Text style={styles.subTotalLabel}>
+                  {t('cashBank.voucher.taxAmount')}
+                </Text>
+                <Text style={styles.subTotalValue}>{money(tax, currency)}</Text>
+              </View>
+            </>
+          ) : null}
+          <View style={styles.totalRow}>
+            <Text style={styles.totalLabel}>{t('cashBank.voucher.total')}</Text>
+            <Text style={[styles.totalValue, { color: type.color }]}>
+              {money(amount, currency, { keepZero: true })} {currency}
+            </Text>
+          </View>
         </View>
       </Card>
+
+      {taxDetails.length ? (
+        <>
+          <SectionHeader
+            title={t('cashBank.voucher.taxes', { count: taxDetails.length })}
+          />
+          <Card>
+            {taxDetails.map(renderTaxLine)}
+            <View style={[styles.totals, styles.totalRow]}>
+              <Text style={styles.totalLabel}>
+                {t('cashBank.voucher.taxAmount')}
+              </Text>
+              <Text style={styles.totalValue}>
+                {money(tax, currency, { keepZero: true })} {currency}
+              </Text>
+            </View>
+          </Card>
+        </>
+      ) : null}
       {canDelete ? (
         <Pressable
           onPress={() => confirmDelete(v, () => navigation.goBack())}
@@ -309,12 +416,39 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: colors.textMuted,
   },
+  totals: { backgroundColor: colors.background, padding: spacing.md },
+  subTotalRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: spacing.xs + 2,
+  },
+  subTotalLabel: { fontSize: 13, color: colors.textSecondary },
+  subTotalValue: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.text,
+    fontVariant: ['tabular-nums'],
+  },
   totalRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: spacing.md,
-    backgroundColor: colors.background,
+  },
+  taxRate: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.info,
+    backgroundColor: colors.infoLight,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 1,
+    borderRadius: radius.full,
+    overflow: 'hidden',
+  },
+  lineMetaValue: {
+    color: colors.textSecondary,
+    fontWeight: '600',
+    fontVariant: ['tabular-nums'],
   },
   totalLabel: { fontSize: 14, fontWeight: '600', color: colors.textSecondary },
   totalValue: { fontSize: 16, fontWeight: '700' },

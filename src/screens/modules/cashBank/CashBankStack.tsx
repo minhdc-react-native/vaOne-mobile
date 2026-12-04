@@ -7,9 +7,10 @@ import type { CashBankStackParamList } from '@/navigation/types';
 import CashBankScreen from './CashBankScreen';
 import VoucherListScreen from './VoucherListScreen';
 import VoucherDetailScreen from './VoucherDetailScreen';
-import CashBookReportScreen from './reports/CashBookReportScreen';
 import { VOUCHER_TYPES } from './cashBankConfig';
 import { withVoucherPermission } from './components/VoucherPermissionGuard';
+import { CATEGORY_SCREENS } from '@/screens/categories';
+import { REPORT_SCREENS } from '@/screens/reports';
 
 const Stack = createNativeStackNavigator<CashBankStackParamList>();
 
@@ -56,11 +57,15 @@ const CashBankStack: React.FC = () => {
           title: t(VOUCHER_TYPES[route.params.code].titleKey),
         })}
       />
-      <Stack.Screen
-        name="CashBookReport"
-        component={CashBookReportScreen}
-        options={{ title: t('cashBank.reports.cash-book-report') }}
-      />
+      {/* Danh mục + báo cáo dùng chung */}
+      {[...CATEGORY_SCREENS, ...REPORT_SCREENS].map(s => (
+        <Stack.Screen
+          key={s.name}
+          name={s.name}
+          component={s.component}
+          options={({ route }) => s.options(t, route.params)}
+        />
+      ))}
     </Stack.Navigator>
   );
 };

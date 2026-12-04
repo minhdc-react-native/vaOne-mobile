@@ -6,6 +6,7 @@ import {
   usePermissions,
   usePermissionSync,
 } from '@/permissions/usePermissions';
+import { useParamSystemSync } from '@/services/tenantSettingService';
 import { colors } from '@/theme';
 import { CustomDrawerContent } from './CustomDrawerContent';
 import type { DrawerParamList } from './types';
@@ -17,6 +18,7 @@ const renderDrawerContent = (props: any) => <CustomDrawerContent {...props} />;
 export const MainDrawerNavigator: React.FC = () => {
   const { t } = useTranslation();
   usePermissionSync();
+  useParamSystemSync();
   const { canModule } = usePermissions();
 
   // Chỉ đăng ký phân hệ có quyền -> không thể điều hướng vào phân hệ bị ẩn.
