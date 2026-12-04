@@ -1,0 +1,210 @@
+{
+  "common": {
+    "appName": "vaOne",
+    "appSlogan": "Quản trị dữ liệu kế toán",
+    "language": "Ngôn ngữ",
+    "vietnamese": "Tiếng Việt",
+    "english": "English",
+    "logout": "Đăng xuất",
+    "logoutConfirm": "Bạn có chắc muốn đăng xuất?",
+    "cancel": "Hủy",
+    "ok": "Đồng ý",
+    "version": "Phiên bản {{version}}",
+    "comingSoon": "Chức năng đang được xây dựng",
+    "comingSoonDesc": "Nghiệp vụ của phân hệ này sẽ sớm được cập nhật.",
+    "retry": "Thử lại",
+    "back": "Quay lại",
+    "searchNoResult": "Không tìm thấy kết quả phù hợp.",
+    "loading": "Đang tải danh sách...",
+    "loadError": "Không thể tải danh sách. Vui lòng thử lại.",
+    "switchOrgUnit": "Đổi đơn vị làm việc"
+  },
+  "splash": {
+    "step1": "Đang khởi tạo ứng dụng...",
+    "step2": "Đang tải cấu hình ngôn ngữ...",
+    "step3": "Đang kiểm tra kết nối...",
+    "step4": "Đang kiểm tra phiên đăng nhập...",
+    "done": "Sẵn sàng"
+  },
+  "login": {
+    "title": "Đăng nhập",
+    "subtitle": "Chào mừng bạn quay trở lại",
+    "taxCode": "Mã số thuế",
+    "taxCodePlaceholder": "Nhập mã số thuế",
+    "username": "Tên truy cập",
+    "usernamePlaceholder": "Tên đăng nhập hoặc email",
+    "password": "Mật khẩu",
+    "passwordPlaceholder": "Nhập mật khẩu",
+    "remember": "Ghi nhớ đăng nhập",
+    "forgot": "Quên mật khẩu?",
+    "forgotTitle": "Quên mật khẩu",
+    "forgotNeedUsername": "Bạn phải nhập địa chỉ email!",
+    "forgotMessage": "Vui lòng liên hệ quản trị viên hoặc VACOM (0931 133 233) để được cấp lại mật khẩu cho tài khoản {{email}}.",
+    "submit": "Đăng nhập",
+    "submitting": "Đang đăng nhập...",
+    "errors": {
+      "taxCodeRequired": "Vui lòng nhập mã số thuế",
+      "usernameRequired": "Vui lòng nhập tên truy cập",
+      "passwordRequired": "Mật khẩu không được để trống",
+      "passwordMin": "Mật khẩu phải ít nhất {{min}} ký tự",
+      "passwordLowercase": "Mật khẩu phải có ít nhất 1 ký tự viết thường",
+      "passwordUppercase": "Mật khẩu phải có ít nhất 1 ký tự viết hoa",
+      "passwordSpecial": "Mật khẩu phải có ít nhất 1 ký tự đặc biệt",
+      "taxCodeNotFound": "Không tìm thấy mã số thuế! Vui lòng kiểm tra lại và thử lại.",
+      "tenantInactive": "Mã số thuế này đang bị khoá.",
+      "failed": "Đăng nhập thất bại, vui lòng thử lại"
+    }
+  },
+  "menu": {
+    "home": "Trang chủ",
+    "cashBank": "Tiền mặt - tiền gửi",
+    "purchase": "Mua hàng - phải trả",
+    "sales": "Bán hàng - phải thu",
+    "invoice": "Quản lý hóa đơn",
+    "inventory": "Hàng tồn kho",
+    "assets": "Tài sản - công cụ",
+    "costing": "Giá thành",
+    "periodEnd": "Công tác cuối kỳ",
+    "tax": "Thuế",
+    "reports": "Báo cáo"
+  },
+  "selectCompany": {
+    "title": "Chọn công ty",
+    "subtitle": "Chọn công ty bạn muốn làm việc.",
+    "count": "{{count}} công ty",
+    "searchPlaceholder": "Tìm theo tên công ty hoặc MST...",
+    "unitCount": "{{count}} đơn vị",
+    "empty": "Tài khoản chưa được cấp quyền vào công ty nào."
+  },
+  "selectOrgUnit": {
+    "title": "Chọn đơn vị cơ sở",
+    "subtitle": "Chọn đơn vị bạn muốn làm việc.",
+    "count": "{{count}} đơn vị",
+    "searchPlaceholder": "Tìm theo tên hoặc mã đơn vị..."
+  },
+  "errors": {
+    "network": "Không có kết nối mạng hoặc không kết nối được máy chủ.",
+    "timeout": "Yêu cầu đã hết thời gian chờ.",
+    "sessionExpired": "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.",
+    "unknown": "Đã xảy ra lỗi ({{status}})",
+    "http400": "Yêu cầu không hợp lệ",
+    "http403": "Bạn không có quyền thực hiện thao tác này",
+    "http404": "Không tìm thấy dữ liệu yêu cầu",
+    "http429": "Bạn đang thực hiện quá nhiều yêu cầu. Vui lòng thử lại sau",
+    "http500": "Đã xảy ra lỗi trên máy chủ",
+    "http502": "Máy chủ hiện không khả dụng. Vui lòng thử lại sau",
+    "http503": "Máy chủ hiện không khả dụng. Vui lòng thử lại sau",
+    "http504": "Máy chủ hiện không khả dụng. Vui lòng thử lại sau"
+  },
+  "cashBank": {
+    "home": {
+      "month": "Tháng {{month}}/{{year}}",
+      "hint": "Chạm vào nghiệp vụ để xem danh sách chứng từ.",
+      "cash": "Tiền mặt",
+      "bank": "Tiền gửi ngân hàng",
+      "other": "Nghiệp vụ khác",
+      "reports": "Báo cáo",
+      "categories": "Danh mục",
+      "vouchersThisMonth": "chứng từ tháng này"
+    },
+    "flows": {
+      "cashReceipt": "Phiếu thu",
+      "cashPayment": "Phiếu chi",
+      "bankCredit": "Giấy báo có (thu)",
+      "bankDebit": "Giấy báo nợ (chi)",
+      "cashCount": "Kiểm kê quỹ",
+      "bankReconcile": "Đối chiếu ngân hàng",
+      "cashOutExchange": "Tính tỷ giá xuất quỹ"
+    },
+    "reports": {
+      "cash-book-report": "Sổ quỹ tiền mặt",
+      "cash-book-detail-report": "Sổ kế toán chi tiết quỹ tiền mặt",
+      "bank-deposit-book-report": "Sổ tiền gửi ngân hàng",
+      "receipt-journal-report": "Sổ Nhật ký thu tiền",
+      "payment-journal-report": "Sổ Nhật ký chi tiền",
+      "debt-balance-report": "Bảng cân đối phát sinh công nợ",
+      "account-legal-detail-report": "Sổ chi tiết tài khoản",
+      "trial-balance-report": "Bảng cân đối tài khoản"
+    },
+    "categories": {
+      "account": "Hệ thống tài khoản",
+      "bank": "Danh sách ngân hàng",
+      "bankAccount": "Tài khoản ngân hàng",
+      "currency": "Tiền tệ",
+      "cashFlowItem": "Mục Thu/Chi",
+      "defaultAccount": "Tài khoản ngầm định"
+    },
+    "status": {
+      "all": "Tất cả",
+      "posted": "Đã ghi sổ",
+      "draft": "Lưu nháp"
+    },
+    "period": {
+      "all": "Tất cả",
+      "thisMonth": "Tháng này",
+      "lastMonth": "Tháng trước",
+      "thisQuarter": "Quý này",
+      "thisYear": "Năm nay"
+    },
+    "list": {
+      "searchPlaceholder": "Tìm số chứng từ, đối tượng, lý do...",
+      "total": "{{count}} chứng từ",
+      "empty": "Chưa có chứng từ",
+      "emptyDesc": "Không có chứng từ nào phù hợp với bộ lọc.",
+      "longPressHint": "Nhấn giữ một chứng từ để xem thao tác."
+    },
+    "voucher": {
+      "info": "Thông tin chung",
+      "partner": "Đối tượng",
+      "address": "Địa chỉ",
+      "taxCode": "Mã số thuế",
+      "payer": "Người nộp",
+      "receiver": "Người nhận",
+      "reason": "Lý do",
+      "bankAccount": "TK ngân hàng",
+      "invoiceNo": "Số hóa đơn",
+      "attached": "Kèm theo",
+      "defaultAccount": "TK ngầm định",
+      "createdBy": "Người tạo",
+      "entries": "Hạch toán ({{count}})",
+      "noEntries": "Chưa có dòng hạch toán",
+      "debit": "Nợ",
+      "credit": "Có",
+      "total": "Tổng tiền",
+      "exchange": "Tỷ giá {{rate}} · Quy đổi {{amount}} {{base}}"
+    },
+    "actions": {
+      "view": "Xem chi tiết"
+    },
+    "delete": {
+      "title": "Xóa chứng từ",
+      "confirm": "Bạn có chắc chắn muốn xóa chứng từ số '{{no}}' không? Thao tác này không thể hoàn tác.",
+      "action": "Xóa",
+      "button": "Xóa chứng từ",
+      "failed": "Không xóa được chứng từ"
+    },
+    "cashBook": {
+      "fund": "Loại quỹ",
+      "selectFund": "Chọn loại quỹ",
+      "noFund": "Chưa có tài khoản quỹ",
+      "noFundDesc": "Không tìm thấy tài khoản tiền mặt (TK 111) đang sử dụng.",
+      "range": "Từ {{from}} đến {{to}}",
+      "closing": "Số dư cuối kỳ",
+      "opening": "Đầu kỳ",
+      "receipt": "Tổng thu",
+      "payment": "Tổng chi",
+      "entryCount": "{{count}} phát sinh trong kỳ",
+      "transactions": "Phát sinh trong kỳ",
+      "balanceShort": "Tồn",
+      "empty": "Không có phát sinh",
+      "emptyDesc": "Quỹ không có thu/chi trong khoảng thời gian này."
+    }
+  },
+  "permissions": {
+    "loading": "Đang tải phân quyền...",
+    "loadError": "Không tải được phân quyền. Chạm để thử lại.",
+    "denied": "Không có quyền truy cập",
+    "deniedView": "Bạn không có quyền xem loại chứng từ này. Liên hệ quản trị viên để được cấp quyền.",
+    "deniedAction": "Bạn không có quyền thực hiện thao tác này."
+  }
+}

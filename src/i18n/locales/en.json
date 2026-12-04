@@ -1,0 +1,210 @@
+{
+  "common": {
+    "appName": "vaOne",
+    "appSlogan": "Accounting data management",
+    "language": "Language",
+    "vietnamese": "Tiếng Việt",
+    "english": "English",
+    "logout": "Log out",
+    "logoutConfirm": "Are you sure you want to log out?",
+    "cancel": "Cancel",
+    "ok": "OK",
+    "version": "Version {{version}}",
+    "comingSoon": "Feature under construction",
+    "comingSoonDesc": "This module's business functions will be available soon.",
+    "retry": "Retry",
+    "back": "Back",
+    "searchNoResult": "No matching results.",
+    "loading": "Loading...",
+    "loadError": "Could not load the list. Please try again.",
+    "switchOrgUnit": "Switch business unit"
+  },
+  "splash": {
+    "step1": "Initializing application...",
+    "step2": "Loading language settings...",
+    "step3": "Checking connection...",
+    "step4": "Checking login session...",
+    "done": "Ready"
+  },
+  "login": {
+    "title": "Sign in",
+    "subtitle": "Welcome back",
+    "taxCode": "Tax code",
+    "taxCodePlaceholder": "Enter tax code",
+    "username": "Username",
+    "usernamePlaceholder": "Username or email",
+    "password": "Password",
+    "passwordPlaceholder": "Enter password",
+    "remember": "Remember me",
+    "forgot": "Forgot password?",
+    "forgotTitle": "Forgot password",
+    "forgotNeedUsername": "Please enter your email first!",
+    "forgotMessage": "Please contact your administrator or VACOM (0931 133 233) to reset the password for {{email}}.",
+    "submit": "Sign in",
+    "submitting": "Signing in...",
+    "errors": {
+      "taxCodeRequired": "Please enter the tax code",
+      "usernameRequired": "Please enter your username",
+      "passwordRequired": "Password is required",
+      "passwordMin": "Password must be at least {{min}} characters",
+      "passwordLowercase": "Password must contain a lowercase letter",
+      "passwordUppercase": "Password must contain an uppercase letter",
+      "passwordSpecial": "Password must contain a special character",
+      "taxCodeNotFound": "Tax code not found! Please check and try again.",
+      "tenantInactive": "This tax code is deactivated.",
+      "failed": "Sign in failed, please try again"
+    }
+  },
+  "menu": {
+    "home": "Home",
+    "cashBank": "Cash & Bank",
+    "purchase": "Purchasing & Payables",
+    "sales": "Sales & Receivables",
+    "invoice": "Invoice Management",
+    "inventory": "Inventory",
+    "assets": "Fixed Assets & Tools",
+    "costing": "Product Costing",
+    "periodEnd": "Period-end Closing",
+    "tax": "Tax",
+    "reports": "Reports"
+  },
+  "selectCompany": {
+    "title": "Select company",
+    "subtitle": "Choose the company you want to work with.",
+    "count": "{{count}} companies",
+    "searchPlaceholder": "Search by company name or tax code...",
+    "unitCount": "{{count}} units",
+    "empty": "This account has no company access yet."
+  },
+  "selectOrgUnit": {
+    "title": "Select business unit",
+    "subtitle": "Choose the business unit you want to work with.",
+    "count": "{{count}} units",
+    "searchPlaceholder": "Search by name or code..."
+  },
+  "errors": {
+    "network": "No network connection or server unreachable.",
+    "timeout": "The request timed out.",
+    "sessionExpired": "Your session has expired, please sign in again.",
+    "unknown": "An error occurred ({{status}})",
+    "http400": "Invalid request",
+    "http403": "You do not have permission for this action",
+    "http404": "Requested data not found",
+    "http429": "Too many requests. Please try again later",
+    "http500": "Server error",
+    "http502": "Server unavailable. Please try again later",
+    "http503": "Server unavailable. Please try again later",
+    "http504": "Server unavailable. Please try again later"
+  },
+  "cashBank": {
+    "home": {
+      "month": "{{month}}/{{year}}",
+      "hint": "Tap a transaction type to see its vouchers.",
+      "cash": "Cash",
+      "bank": "Bank deposits",
+      "other": "Other",
+      "reports": "Reports",
+      "categories": "Categories",
+      "vouchersThisMonth": "this month"
+    },
+    "flows": {
+      "cashReceipt": "Cash receipt",
+      "cashPayment": "Cash payment",
+      "bankCredit": "Bank credit note",
+      "bankDebit": "Bank debit note",
+      "cashCount": "Cash count",
+      "bankReconcile": "Bank reconciliation",
+      "cashOutExchange": "Cash-out exchange rate"
+    },
+    "reports": {
+      "cash-book-report": "Cash book",
+      "cash-book-detail-report": "Detailed cash ledger",
+      "bank-deposit-book-report": "Bank deposit book",
+      "receipt-journal-report": "Cash receipts journal",
+      "payment-journal-report": "Cash payments journal",
+      "debt-balance-report": "Debt balance report",
+      "account-legal-detail-report": "Account detail ledger",
+      "trial-balance-report": "Trial balance"
+    },
+    "categories": {
+      "account": "Chart of accounts",
+      "bank": "Banks",
+      "bankAccount": "Bank accounts",
+      "currency": "Currencies",
+      "cashFlowItem": "Cash flow items",
+      "defaultAccount": "Default accounts"
+    },
+    "status": {
+      "all": "All",
+      "posted": "Posted",
+      "draft": "Draft"
+    },
+    "period": {
+      "all": "All time",
+      "thisMonth": "This month",
+      "lastMonth": "Last month",
+      "thisQuarter": "This quarter",
+      "thisYear": "This year"
+    },
+    "list": {
+      "searchPlaceholder": "Search number, partner, reason...",
+      "total": "{{count}} vouchers",
+      "empty": "No vouchers",
+      "emptyDesc": "No vouchers match the current filters.",
+      "longPressHint": "Long-press a voucher for more actions."
+    },
+    "voucher": {
+      "info": "General",
+      "partner": "Partner",
+      "address": "Address",
+      "taxCode": "Tax code",
+      "payer": "Paid by",
+      "receiver": "Received by",
+      "reason": "Reason",
+      "bankAccount": "Bank account",
+      "invoiceNo": "Invoice no.",
+      "attached": "Attachments",
+      "defaultAccount": "Default account",
+      "createdBy": "Created by",
+      "entries": "Entries ({{count}})",
+      "noEntries": "No entries",
+      "debit": "Dr",
+      "credit": "Cr",
+      "total": "Total",
+      "exchange": "Rate {{rate}} · {{amount}} {{base}}"
+    },
+    "actions": {
+      "view": "View details"
+    },
+    "delete": {
+      "title": "Delete voucher",
+      "confirm": "Delete voucher '{{no}}'? This cannot be undone.",
+      "action": "Delete",
+      "button": "Delete voucher",
+      "failed": "Could not delete voucher"
+    },
+    "cashBook": {
+      "fund": "Cash fund",
+      "selectFund": "Select cash fund",
+      "noFund": "No cash fund account",
+      "noFundDesc": "No active cash account (111) was found.",
+      "range": "From {{from}} to {{to}}",
+      "closing": "Closing balance",
+      "opening": "Opening",
+      "receipt": "Receipts",
+      "payment": "Payments",
+      "entryCount": "{{count}} transactions in period",
+      "transactions": "Transactions",
+      "balanceShort": "Bal.",
+      "empty": "No transactions",
+      "emptyDesc": "This fund has no receipts or payments in the selected period."
+    }
+  },
+  "permissions": {
+    "loading": "Loading permissions...",
+    "loadError": "Could not load permissions. Tap to retry.",
+    "denied": "Access denied",
+    "deniedView": "You do not have permission to view this voucher type. Please contact your administrator.",
+    "deniedAction": "You do not have permission to perform this action."
+  }
+}
