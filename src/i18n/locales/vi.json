@@ -111,10 +111,6 @@
       "vouchersThisMonth": "chứng từ tháng này"
     },
     "flows": {
-      "cashReceipt": "Phiếu thu",
-      "cashPayment": "Phiếu chi",
-      "bankCredit": "Giấy báo có (thu)",
-      "bankDebit": "Giấy báo nợ (chi)",
       "cashCount": "Kiểm kê quỹ",
       "bankReconcile": "Đối chiếu ngân hàng",
       "cashOutExchange": "Tính tỷ giá xuất quỹ"
@@ -126,55 +122,6 @@
       "currency": "Tiền tệ",
       "cashFlowItem": "Mục Thu/Chi",
       "defaultAccount": "Tài khoản ngầm định"
-    },
-    "status": {
-      "all": "Tất cả",
-      "posted": "Đã ghi sổ",
-      "draft": "Lưu nháp"
-    },
-    "list": {
-      "searchPlaceholder": "Tìm số chứng từ, đối tượng, lý do...",
-      "total": "{{count}} chứng từ",
-      "empty": "Chưa có chứng từ",
-      "emptyDesc": "Không có chứng từ nào phù hợp với bộ lọc.",
-      "longPressHint": "Nhấn giữ một chứng từ để xem thao tác."
-    },
-    "voucher": {
-      "info": "Thông tin chung",
-      "partner": "Đối tượng",
-      "address": "Địa chỉ",
-      "taxCode": "Mã số thuế",
-      "payer": "Người nộp",
-      "receiver": "Người nhận",
-      "reason": "Lý do",
-      "bankAccount": "TK ngân hàng",
-      "invoiceNo": "Số hóa đơn",
-      "attached": "Kèm theo",
-      "defaultAccount": "TK ngầm định",
-      "createdBy": "Người tạo",
-      "entries": "Hạch toán ({{count}})",
-      "noEntries": "Chưa có dòng hạch toán",
-      "debit": "Nợ",
-      "credit": "Có",
-      "total": "Tổng tiền",
-      "exchange": "Tỷ giá {{rate}} · Quy đổi {{amount}} {{base}}",
-      "amountBeforeTax": "Tiền trước thuế",
-      "taxAmount": "Tiền thuế",
-      "taxes": "Thuế ({{count}})",
-      "taxRate": "Thuế suất {{rate}}%",
-      "taxPartner": "Đối tượng kê thuế",
-      "invoice": "Hóa đơn",
-      "invoiceNumber": "Số {{no}}"
-    },
-    "actions": {
-      "view": "Xem chi tiết"
-    },
-    "delete": {
-      "title": "Xóa chứng từ",
-      "confirm": "Bạn có chắc chắn muốn xóa chứng từ số '{{no}}' không? Thao tác này không thể hoàn tác.",
-      "action": "Xóa",
-      "button": "Xóa chứng từ",
-      "failed": "Không xóa được chứng từ"
     }
   },
   "permissions": {
@@ -331,5 +278,309 @@
       "empty": "Không có phát sinh",
       "emptyDesc": "Quỹ không có thu/chi trong khoảng thời gian này."
     }
+  },
+  "documents": {
+    "types": {
+      "PTT": "Phiếu thu",
+      "PCT": "Phiếu chi",
+      "GBC": "Giấy báo có (thu)",
+      "GBN": "Giấy báo nợ (chi)",
+      "VPI": "Nhận hóa đơn",
+      "BCN": "Bù trừ công nợ",
+      "CLT": "Đối trừ công nợ",
+      "DMH": "Đơn mua hàng",
+      "HDM": "Hợp đồng mua hàng",
+      "PNH": "Chứng từ mua hàng",
+      "PNK": "Phiếu nhập khẩu",
+      "NXT": "Phiếu nhập xuất thẳng",
+      "PCP": "Phiếu nhập chi phí",
+      "MDV": "Chứng từ mua dịch vụ",
+      "PMH": "Nhập hàng trong nước (không qua kho)",
+      "PMK": "Nhập khẩu (không qua kho)",
+      "XTL": "Trả lại hàng mua",
+      "GHM": "Giảm giá hàng mua",
+      "PBG": "Báo giá",
+      "DBH": "Đơn đặt hàng",
+      "HDB": "Hợp đồng bán hàng",
+      "PBH": "Hóa đơn bán hàng",
+      "PDV": "Hóa đơn dịch vụ",
+      "PXK": "Hóa đơn xuất khẩu",
+      "VSI": "Xuất hóa đơn",
+      "PTL": "Trả lại hàng bán",
+      "GHB": "Giảm giá hàng bán",
+      "LSX": "Lệnh sản xuất",
+      "LRP": "Phiếu lắp ráp",
+      "TDO": "Phiếu tháo dỡ",
+      "PXH": "Xuất kho",
+      "NKH": "Phiếu nhập kho",
+      "PDC": "Chuyển kho",
+      "GTT": "Ghi tăng tài sản",
+      "DCT": "Điều chuyển tài sản",
+      "DGT": "Đánh giá lại tài sản",
+      "GGT": "Ghi giảm tài sản",
+      "KKT": "Kiểm kê tài sản",
+      "PTS": "Chứng từ khấu hao",
+      "GTC": "Ghi tăng công cụ",
+      "DCC": "Điều chuyển công cụ",
+      "DGC": "Điều chỉnh công cụ",
+      "GGC": "Ghi giảm công cụ",
+      "KKC": "Kiểm kê công cụ",
+      "PCC": "Chứng từ phân bổ"
+    },
+    "status": {
+      "all": "Tất cả",
+      "posted": "Đã ghi sổ",
+      "draft": "Lưu nháp"
+    },
+    "list": {
+      "searchPlaceholder": "Tìm số chứng từ, đối tượng, lý do...",
+      "total": "{{count}} chứng từ",
+      "empty": "Chưa có chứng từ",
+      "emptyDesc": "Không có chứng từ nào phù hợp với bộ lọc.",
+      "longPressHint": "Nhấn giữ một chứng từ để xem thao tác."
+    },
+    "voucher": {
+      "info": "Thông tin chung",
+      "partner": "Đối tượng",
+      "address": "Địa chỉ",
+      "taxCode": "Mã số thuế",
+      "payer": "Người nộp",
+      "receiver": "Người nhận",
+      "reason": "Lý do",
+      "bankAccount": "TK ngân hàng",
+      "invoiceNo": "Số hóa đơn",
+      "attached": "Kèm theo",
+      "defaultAccount": "TK ngầm định",
+      "createdBy": "Người tạo",
+      "entries": "Hạch toán ({{count}})",
+      "noEntries": "Chưa có dòng hạch toán",
+      "debit": "Nợ",
+      "credit": "Có",
+      "total": "Tổng tiền",
+      "exchange": "Tỷ giá {{rate}} · Quy đổi {{amount}} {{base}}",
+      "amountBeforeTax": "Tiền trước thuế",
+      "taxAmount": "Tiền thuế",
+      "taxes": "Thuế ({{count}})",
+      "taxRate": "Thuế suất {{rate}}%",
+      "taxPartner": "Đối tượng kê thuế",
+      "invoice": "Hóa đơn",
+      "invoiceNumber": "Số {{no}}",
+      "contact": "Người liên hệ"
+    },
+    "actions": {
+      "view": "Xem chi tiết"
+    },
+    "delete": {
+      "title": "Xóa chứng từ",
+      "confirm": "Bạn có chắc chắn muốn xóa chứng từ số '{{no}}' không? Thao tác này không thể hoàn tác.",
+      "action": "Xóa",
+      "button": "Xóa chứng từ",
+      "failed": "Không xóa được chứng từ"
+    },
+    "order": {
+      "details": "Chi tiết ({{count}})",
+      "noDetails": "Chưa có dòng chi tiết",
+      "goodsAmount": "Tiền hàng",
+      "discount": "Chiết khấu",
+      "tax": "Thuế GTGT",
+      "total": "Tổng tiền",
+      "deliveryDate": "Ngày giao hàng",
+      "deliveryLocation": "Địa điểm giao hàng",
+      "contact": "Người liên hệ",
+      "description": "Diễn giải",
+      "employee": "Nhân viên",
+      "warehouse": "Kho {{code}}",
+      "toWarehouse": "→ kho {{code}}",
+      "lineDiscount": "CK {{amount}}",
+      "unknownProduct": "(Không có mã hàng)",
+      "searchLines": "Tìm mã, tên hàng trong chi tiết...",
+      "shownLines": "{{shown}}/{{total}} dòng",
+      "noMatch": "Không có dòng chi tiết phù hợp",
+      "backToTop": "Lên đầu"
+    },
+    "asset": {
+      "lines": "Chi tiết ({{count}})",
+      "noLines": "Chưa có dòng chi tiết",
+      "minutes": "Biên bản {{no}} · {{date}}",
+      "remainingShort": "GTCL",
+      "quantityShort": "SL {{qty}} {{unit}}",
+      "months": "{{count}} tháng",
+      "deleteButton": "Xóa tài sản",
+      "deleteButton_tool": "Xóa công cụ",
+      "sections": {
+        "value": "Giá trị",
+        "extra": "Thông tin thêm"
+      },
+      "fields": {
+        "partner": "Đối tượng",
+        "inventoryDate": "Ngày kiểm kê",
+        "minutes": "Biên bản",
+        "handoverPerson": "Người giao",
+        "receiverPerson": "Người nhận",
+        "reason": "Lý do",
+        "conclusion": "Kết luận",
+        "increaseVoucher": "CT ghi tăng",
+        "department": "Phòng ban",
+        "quantity": "Số lượng",
+        "price": "Đơn giá",
+        "description": "Diễn giải",
+        "originalCost": "Nguyên giá",
+        "originalCost_tool": "Giá trị",
+        "depreciableValue": "Giá trị tính KH",
+        "depreciableValue_tool": "Giá trị tính PB",
+        "accumulatedDepreciation": "Hao mòn lũy kế",
+        "accumulatedDepreciation_tool": "Phân bổ lũy kế",
+        "remainingValue": "Giá trị còn lại",
+        "depreciationSection": "Khấu hao",
+        "depreciationSection_tool": "Phân bổ",
+        "depreciationStartDate": "Ngày KH",
+        "depreciationStartDate_tool": "Ngày PB",
+        "usefulLife": "Thời gian SD",
+        "monthlyDepreciation": "Giá trị KH tháng",
+        "monthlyDepreciation_tool": "Giá trị PB tháng",
+        "originalCostAccount": "TK nguyên giá",
+        "originalCostAccount_tool": "TK giá trị",
+        "depreciationAccount": "TK khấu hao",
+        "depreciationAccount_tool": "TK phân bổ",
+        "notDepreciated": "Không tính khấu hao",
+        "notDepreciated_tool": "Không phân bổ",
+        "serialNo": "Số hiệu",
+        "manufacturer": "Nhà sản xuất",
+        "countryOfOrigin": "Nước sản xuất",
+        "manufactureYear": "Năm sản xuất",
+        "supplier": "Nhà cung cấp",
+        "note": "Ghi chú"
+      },
+      "line": {
+        "department": "Phòng ban {{code}}",
+        "departments": "Bộ phận {{from}} → {{to}}",
+        "transferQty": "SL chuyển {{qty}}",
+        "allocation": "Phân bổ {{pct}}% · TK {{account}}",
+        "remainingValue": "GTCL {{before}} → {{after}}",
+        "remainingMonths": "Số tháng còn lại {{before}} → {{after}}",
+        "monthlyAfter": "KH tháng sau ĐC {{value}}",
+        "originalCost": "Nguyên giá {{value}}",
+        "accumulated": "Hao mòn LK {{value}}",
+        "decreaseQty": "SL giảm {{qty}}",
+        "quantities": "Sổ sách {{book}} · Kiểm kê {{counted}} · Chênh lệch {{diff}}"
+      }
+    }
+  },
+  "purchase": {
+    "categories": {
+      "partner2": "Nhà cung cấp",
+      "product": "Hàng hóa - vật tư",
+      "unitOfMeasure": "Đơn vị tính",
+      "warehouse": "Danh mục kho",
+      "expense": "Khoản mục phí",
+      "origin": "Nguồn"
+    },
+    "flow": {
+      "receive": "Nhận hàng hóa, dịch vụ",
+      "processInputInvoice": "Xử lý hóa đơn đầu vào",
+      "payment": "Trả tiền theo hóa đơn",
+      "offset": "Bù trừ công nợ",
+      "title": "Luồng nghiệp vụ"
+    }
+  },
+  "flow": {
+    "subItems": "{{count}} loại chứng từ",
+    "comingSoon": "Sắp có trên mobile",
+    "open": "Thực hiện"
+  },
+  "sales": {
+    "flow": {
+      "title": "Luồng nghiệp vụ",
+      "revenue": "Ghi nhận doanh thu",
+      "offset": "Bù trừ công nợ",
+      "payment": "Thu tiền theo hóa đơn"
+    },
+    "categories": {
+      "partner1": "Khách hàng",
+      "product": "Hàng hóa - vật tư",
+      "unitOfMeasure": "Đơn vị tính",
+      "warehouse": "Danh mục kho",
+      "origin": "Nguồn"
+    }
+  },
+  "inventory": {
+    "flow": {
+      "title": "Luồng nghiệp vụ",
+      "assembly": "Lắp ráp, tháo dỡ",
+      "receipt": "Nhập kho",
+      "costing": "Tính giá xuất kho",
+      "stockTake": "Kiểm kê"
+    },
+    "categories": {
+      "warehouse": "Danh mục kho",
+      "lotBatch": "Danh mục lô",
+      "origin": "Nguồn",
+      "unitOfMeasure": "Đơn vị tính",
+      "productGroup": "Nhóm hàng hóa, vật tư",
+      "product": "Hàng hóa - vật tư"
+    }
+  },
+  "assets": {
+    "tabs": {
+      "assets": "Tài sản",
+      "tools": "Công cụ"
+    },
+    "flow": {
+      "title": "Luồng nghiệp vụ",
+      "assetsCalculate": "Tính khấu hao",
+      "toolsCalculate": "Tính phân bổ"
+    },
+    "categories": {
+      "department": "Phòng ban / Bộ phận",
+      "fixedAssetGroup": "Loại tài sản/công cụ",
+      "account": "Hệ thống tài khoản"
+    }
+  },
+  "tools": {
+    "taskWaiting": "Tác vụ đã được tiếp nhận và đang chờ xử lý. Vui lòng chờ hoàn tất.",
+    "inventoryCost": {
+      "title": "Tính giá xuất kho",
+      "intro": "Tính lại giá vốn xuất kho của các chứng từ xuất trong kỳ. Để trống kho / mặt hàng để tính cho tất cả.",
+      "warehouse": "Kho",
+      "allWarehouses": "Tất cả kho",
+      "products": "Mặt hàng",
+      "allProducts": "Tất cả mặt hàng",
+      "productsSelected": "{{count}} mặt hàng đã chọn",
+      "confirm": "Tính giá xuất kho từ {{from}} đến {{to}}?",
+      "failed": "Không gửi được tác vụ tính giá"
+    },
+    "submit": "Xác nhận",
+    "depreciation": {
+      "title": "Tính khấu hao",
+      "intro": "Tính khấu hao tài sản cố định cho kỳ đã chọn và sinh chứng từ khấu hao.",
+      "confirm": "Tính khấu hao tài sản từ {{from}} đến {{to}}?",
+      "failed": "Không gửi được tác vụ tính khấu hao"
+    },
+    "allocation": {
+      "title": "Tính phân bổ",
+      "intro": "Tính phân bổ công cụ dụng cụ cho kỳ đã chọn và sinh chứng từ phân bổ.",
+      "confirm": "Tính phân bổ công cụ từ {{from}} đến {{to}}?",
+      "failed": "Không gửi được tác vụ tính phân bổ"
+    },
+    "cashOutExchange": {
+      "title": "Tính tỷ giá xuất quỹ",
+      "intro": "Tính lại tỷ giá xuất quỹ ngoại tệ trong kỳ và ghi nhận chênh lệch vào TK doanh thu / chi phí tài chính.",
+      "gainAccount": "TK lãi tỷ giá (doanh thu tài chính)",
+      "lossAccount": "TK lỗ tỷ giá (chi phí tài chính)",
+      "noAccount": "Chưa chọn tài khoản",
+      "currencies": "Loại ngoại tệ",
+      "selectAll": "Chọn tất cả",
+      "noCurrency": "Không có ngoại tệ đang sử dụng",
+      "confirm": "Tính tỷ giá xuất quỹ từ {{from}} đến {{to}}?",
+      "failed": "Không gửi được tác vụ tính tỷ giá",
+      "negativeTitle": "Quỹ ngoại tệ bị âm",
+      "balanceBefore": "Số dư {{value}}",
+      "amount": "Số tiền {{value}}"
+    }
+  },
+  "picker": {
+    "searchPlaceholder": "Tìm mã hoặc tên...",
+    "done": "Xong ({{count}})",
+    "clear": "Bỏ chọn"
   }
 }

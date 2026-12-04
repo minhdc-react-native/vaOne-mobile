@@ -33,10 +33,9 @@ import {
   VoucherCode,
   voucherViewPermission,
 } from './cashBankConfig';
-import { Card, LinkRow, SectionHeader } from '@/components/common';
+import { Card, FlowTile, LinkRow, SectionHeader } from '@/components/common';
 import { CATEGORY_ROUTES } from '@/screens/categories';
 import { REPORT_ROUTES } from '@/screens/reports';
-import { FlowTile } from './components/ui';
 
 type Props = CashBankScreenProps<'CashBankHome'>;
 
@@ -128,7 +127,11 @@ export const CashBankScreen: React.FC<Props> = ({ navigation }) => {
           color={tool.color}
           tint={tool.tint}
           last={i === tools.length - 1}
-          onPress={() => comingSoon(tool.titleKey)}
+          onPress={() =>
+            tool.route
+              ? navigation.navigate(tool.route)
+              : comingSoon(tool.titleKey)
+          }
         />
       ))}
     </Card>

@@ -1,3 +1,9 @@
+// Registry thật kéo theo icon (ESM) mà Jest chưa biên dịch -> chỉ mock hàm cần dùng
+jest.mock('../src/constants/documentTypes', () => ({
+  hasDocumentDetail: (code?: string | null) =>
+    ['PTT', 'PCT', 'GBC', 'GBN', 'PNH'].includes(code ?? ''),
+}));
+
 import { buildCashBookGroups } from '../src/screens/reports/cashBook/cashBookUtils';
 
 const rows = [

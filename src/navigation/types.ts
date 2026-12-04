@@ -1,7 +1,6 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { DrawerScreenProps } from '@react-navigation/drawer';
-import type { VoucherDetailCode } from '@/constants/vouchers';
 
 /** Màn danh mục dùng chung — stack phân hệ nào cần thì gộp vào ParamList của nó */
 export type CategoryStackParamList = {
@@ -15,21 +14,60 @@ export type ReportStackParamList = {
   CashBookReport: undefined;
 };
 
+/** Chứng từ dùng chung (voucher + order), `code` là mã chứng từ của web */
+export type DocumentStackParamList = {
+  VoucherList: { code: string };
+  VoucherDetail: { id: string; code: string };
+  OrderList: { code: string };
+  OrderDetail: { id: string; code: string };
+  AssetVoucherList: { code: string };
+  AssetVoucherDetail: { id: string; code: string };
+  AssetList: { code: string };
+  AssetDetail: { id: string; code: string };
+};
+
+/** Công cụ / nghiệp vụ xử lý dùng chung (tính giá, tính khấu hao...) */
+export type ToolStackParamList = {
+  InventoryCost: undefined;
+  /** type 1 Tính khấu hao tài sản, 2 Tính phân bổ công cụ */
+  DepreciationCalculate: { type: 1 | 2 };
+  CashOutExchange: undefined;
+};
+
+/** Màn dùng chung mà mọi stack phân hệ đều gộp vào */
+export type SharedStackParamList = DocumentStackParamList &
+  CategoryStackParamList &
+  ReportStackParamList &
+  ToolStackParamList;
+
 export type CashBankStackParamList = {
   CashBankHome: undefined;
-  VoucherList: { code: VoucherDetailCode };
-  VoucherDetail: { id: string; code: VoucherDetailCode };
-} & CategoryStackParamList &
-  ReportStackParamList;
+} & SharedStackParamList;
+
+export type PurchaseStackParamList = {
+  PurchaseHome: undefined;
+} & SharedStackParamList;
+
+export type SalesStackParamList = {
+  SalesHome: undefined;
+} & SharedStackParamList;
+
+export type InventoryStackParamList = {
+  InventoryHome: undefined;
+} & SharedStackParamList;
+
+export type AssetsStackParamList = {
+  AssetsHome: undefined;
+} & SharedStackParamList;
 
 export type DrawerParamList = {
   Home: undefined;
   CashBank: NavigatorScreenParams<CashBankStackParamList> | undefined;
-  Purchase: undefined;
-  Sales: undefined;
+  Purchase: NavigatorScreenParams<PurchaseStackParamList> | undefined;
+  Sales: NavigatorScreenParams<SalesStackParamList> | undefined;
   Invoice: undefined;
-  Inventory: undefined;
-  Assets: undefined;
+  Inventory: NavigatorScreenParams<InventoryStackParamList> | undefined;
+  Assets: NavigatorScreenParams<AssetsStackParamList> | undefined;
   Costing: undefined;
   PeriodEnd: undefined;
   Tax: undefined;
@@ -55,6 +93,12 @@ export type CategoryScreenProps<T extends keyof CategoryStackParamList> =
 
 export type ReportScreenProps<T extends keyof ReportStackParamList> =
   NativeStackScreenProps<ReportStackParamList, T>;
+
+export type ToolScreenProps<T extends keyof ToolStackParamList> =
+  NativeStackScreenProps<ToolStackParamList, T>;
+
+export type DocumentScreenProps<T extends keyof DocumentStackParamList> =
+  NativeStackScreenProps<DocumentStackParamList, T>;
 
 export type CashBankScreenProps<T extends keyof CashBankStackParamList> =
   NativeStackScreenProps<CashBankStackParamList, T>;

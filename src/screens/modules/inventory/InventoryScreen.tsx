@@ -1,16 +1,10 @@
 import React from 'react';
-import { Package } from '@/theme/icons';
-import { ModulePlaceholder } from '@/components/ModulePlaceholder';
-import type { MainDrawerScreenProps } from '@/navigation/types';
+import { ModuleHomeScreen } from '@/components/module/ModuleHomeScreen';
+import { INVENTORY_HOME } from './inventoryConfig';
 
-type Props = MainDrawerScreenProps<'Inventory'>;
-
-/**
- * Phân hệ: Hàng tồn kho
- * TODO: bố trí nghiệp vụ vào đây (danh sách chứng từ, bộ lọc, chi tiết...).
- */
-export const InventoryScreen: React.FC<Props> = () => {
-  return <ModulePlaceholder icon={Package} />;
-};
+/** Phân hệ: Hàng tồn kho — giao diện dùng chung, chỉ khác cấu hình */
+const InventoryScreen: React.FC = () => (
+  <ModuleHomeScreen config={INVENTORY_HOME} />
+);
 
 export default InventoryScreen;

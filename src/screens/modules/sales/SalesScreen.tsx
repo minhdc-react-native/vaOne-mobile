@@ -1,16 +1,8 @@
 import React from 'react';
-import { HandCoins } from '@/theme/icons';
-import { ModulePlaceholder } from '@/components/ModulePlaceholder';
-import type { MainDrawerScreenProps } from '@/navigation/types';
+import { ModuleHomeScreen } from '@/components/module/ModuleHomeScreen';
+import { SALES_HOME } from './salesConfig';
 
-type Props = MainDrawerScreenProps<'Sales'>;
-
-/**
- * Phân hệ: Bán hàng - phải thu
- * TODO: bố trí nghiệp vụ vào đây (danh sách chứng từ, bộ lọc, chi tiết...).
- */
-export const SalesScreen: React.FC<Props> = () => {
-  return <ModulePlaceholder icon={HandCoins} />;
-};
+/** Phân hệ: Bán hàng - phải thu — giao diện dùng chung, chỉ khác cấu hình */
+const SalesScreen: React.FC = () => <ModuleHomeScreen config={SALES_HOME} />;
 
 export default SalesScreen;

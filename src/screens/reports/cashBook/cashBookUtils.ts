@@ -1,5 +1,5 @@
 import type { CashBookRow } from '@/types/report';
-import { hasVoucherDetail, VoucherDetailCode } from '@/constants/vouchers';
+import { hasDocumentDetail } from '@/constants/documentTypes';
 
 /**
  * Xử lý dữ liệu sổ quỹ cho mobile. Server đã tính sẵn số dư lũy kế
@@ -40,7 +40,7 @@ export interface CashBookEntry {
   foreignAmount?: number;
   foreignBalance?: number;
   /** Mở được chứng từ trên mobile? */
-  voucher?: { id: string; code: VoucherDetailCode };
+  voucher?: { id: string; code: string };
 }
 
 export interface CashBookSection {
@@ -119,8 +119,8 @@ export const buildCashBookGroups = (
           : undefined,
         foreignBalance: isForeign ? num(row.balanceAmount) : undefined,
         voucher:
-          hasVoucherDetail(row.voucherCode) && row.voucherOrderId
-            ? { id: row.voucherOrderId, code: row.voucherCode }
+          hasDocumentDetail(row.voucherCode) && row.voucherOrderId
+            ? { id: row.voucherOrderId, code: row.voucherCode! }
             : undefined,
       });
     });

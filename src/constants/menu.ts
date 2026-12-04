@@ -16,11 +16,11 @@ import {
 import type { DrawerParamList } from '@/navigation/types';
 import HomeScreen from '@/screens/modules/home';
 import CashBankScreen from '@/screens/modules/cashBank';
-import PurchaseScreen from '@/screens/modules/purchase';
-import SalesScreen from '@/screens/modules/sales';
+import PurchaseStack from '@/screens/modules/purchase';
+import SalesStack from '@/screens/modules/sales';
 import InvoiceScreen from '@/screens/modules/invoice';
-import InventoryScreen from '@/screens/modules/inventory';
-import AssetsScreen from '@/screens/modules/assets';
+import InventoryStack from '@/screens/modules/inventory';
+import AssetsStack from '@/screens/modules/assets';
 import CostingScreen from '@/screens/modules/costing';
 import PeriodEndScreen from '@/screens/modules/periodEnd';
 import TaxScreen from '@/screens/modules/tax';
@@ -50,13 +50,15 @@ export const MENU_ITEMS: MenuItem[] = [
     route: 'Purchase',
     titleKey: 'menu.purchase',
     icon: ShoppingCart,
-    component: PurchaseScreen,
+    component: PurchaseStack,
+    headerShown: false,
   },
   {
     route: 'Sales',
     titleKey: 'menu.sales',
     icon: HandCoins,
-    component: SalesScreen,
+    component: SalesStack,
+    headerShown: false,
   },
   {
     route: 'Invoice',
@@ -68,13 +70,15 @@ export const MENU_ITEMS: MenuItem[] = [
     route: 'Inventory',
     titleKey: 'menu.inventory',
     icon: Package,
-    component: InventoryScreen,
+    component: InventoryStack,
+    headerShown: false,
   },
   {
     route: 'Assets',
     titleKey: 'menu.assets',
     icon: Wrench,
-    component: AssetsScreen,
+    component: AssetsStack,
+    headerShown: false,
   },
   {
     route: 'Costing',

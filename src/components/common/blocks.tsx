@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  ActivityIndicator,
   Pressable,
   StyleProp,
   StyleSheet,
@@ -68,6 +69,52 @@ export const LinkRow: React.FC<{
   </Pressable>
 );
 
+/** Ô nghiệp vụ chính trên màn tổng quan phân hệ (icon + tên + số chứng từ) */
+export const FlowTile: React.FC<{
+  title: string;
+  icon: IconType;
+  color: string;
+  tint: string;
+  count?: number;
+  /** Không hiện số đếm (nghiệp vụ không phải danh sách chứng từ) */
+  hideCount?: boolean;
+  countLoading?: boolean;
+  caption: string;
+  onPress: () => void;
+}> = ({
+  title,
+  icon: Icon,
+  color,
+  tint,
+  count,
+  countLoading,
+  hideCount,
+  caption,
+  onPress,
+}) => (
+  <Pressable
+    onPress={onPress}
+    style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
+  >
+    <View style={[styles.tileIcon, { backgroundColor: tint }]}>
+      <Icon size={22} color={color} />
+    </View>
+    <Text style={styles.tileTitle} numberOfLines={2}>
+      {title}
+    </Text>
+    <View style={styles.tileFooter}>
+      {hideCount ? null : countLoading ? (
+        <ActivityIndicator size="small" color={color} />
+      ) : (
+        <Text style={[styles.tileCount, { color }]}>{count ?? '—'}</Text>
+      )}
+      <Text style={styles.tileCaption} numberOfLines={1}>
+        {caption}
+      </Text>
+    </View>
+  </Pressable>
+);
+
 /** Thẻ nền trắng bo góc có bóng nhẹ */
 export const Card: React.FC<{
   children: React.ReactNode;
@@ -95,6 +142,37 @@ export const Chip: React.FC<{
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  pressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
+  tile: {
+    flex: 1,
+    minHeight: 132,
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    padding: spacing.md,
+    ...cardShadow,
+  },
+  tileIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tileTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: colors.text,
+    marginTop: spacing.sm,
+  },
+  tileFooter: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: spacing.xs,
+    marginTop: 'auto',
+    paddingTop: spacing.sm,
+  },
+  tileCount: { fontSize: 20, fontWeight: '700' },
+  tileCaption: { flex: 1, fontSize: 12, color: colors.textMuted },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',

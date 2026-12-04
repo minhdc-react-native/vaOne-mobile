@@ -1,16 +1,10 @@
 import React from 'react';
-import { ShoppingCart } from '@/theme/icons';
-import { ModulePlaceholder } from '@/components/ModulePlaceholder';
-import type { MainDrawerScreenProps } from '@/navigation/types';
+import { ModuleHomeScreen } from '@/components/module/ModuleHomeScreen';
+import { PURCHASE_HOME } from './purchaseConfig';
 
-type Props = MainDrawerScreenProps<'Purchase'>;
-
-/**
- * Phân hệ: Mua hàng - phải trả
- * TODO: bố trí nghiệp vụ vào đây (danh sách chứng từ, bộ lọc, chi tiết...).
- */
-export const PurchaseScreen: React.FC<Props> = () => {
-  return <ModulePlaceholder icon={ShoppingCart} />;
-};
+/** Phân hệ: Mua hàng - phải trả — giao diện dùng chung, chỉ khác cấu hình */
+const PurchaseScreen: React.FC = () => (
+  <ModuleHomeScreen config={PURCHASE_HOME} />
+);
 
 export default PurchaseScreen;

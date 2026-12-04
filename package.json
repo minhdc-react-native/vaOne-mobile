@@ -12,7 +12,8 @@
     "version:sync": "node scripts/version.js sync",
     "version:build": "node scripts/version.js build",
     "version:bump": "node scripts/version.js bump",
-    "version:set": "node scripts/version.js set"
+    "version:set": "node scripts/version.js set",
+    "verify": "bash scripts/verify.sh"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "^3.1.1",

@@ -1,16 +1,8 @@
 import React from 'react';
-import { Wrench } from '@/theme/icons';
-import { ModulePlaceholder } from '@/components/ModulePlaceholder';
-import type { MainDrawerScreenProps } from '@/navigation/types';
+import { ModuleHomeScreen } from '@/components/module/ModuleHomeScreen';
+import { ASSETS_HOME } from './assetsConfig';
 
-type Props = MainDrawerScreenProps<'Assets'>;
-
-/**
- * Phân hệ: Tài sản - công cụ
- * TODO: bố trí nghiệp vụ vào đây (danh sách chứng từ, bộ lọc, chi tiết...).
- */
-export const AssetsScreen: React.FC<Props> = () => {
-  return <ModulePlaceholder icon={Wrench} />;
-};
+/** Phân hệ: Tài sản - công cụ — giao diện dùng chung (2 tab), chỉ khác cấu hình */
+const AssetsScreen: React.FC = () => <ModuleHomeScreen config={ASSETS_HOME} />;
 
 export default AssetsScreen;

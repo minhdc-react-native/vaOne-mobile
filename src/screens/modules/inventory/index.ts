@@ -1,1 +1,1 @@
-export { default } from './InventoryScreen';
+export { default } from './InventoryStack';

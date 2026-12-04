@@ -7,14 +7,9 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { useAuthStore } from '@/store/authStore';
-import type {
-  FilterCondition,
-  FilterPage,
-  Voucher,
-  VoucherPage,
-  VoucherStatus,
-} from '@/types/voucher';
-import { getTimeRange, TimeRangeKey } from '@/utils/timeRange';
+import type { FilterPage, Voucher, VoucherPage } from '@/types/voucher';
+import type { TimeRangeKey } from '@/utils/timeRange';
+import { buildDocumentFilters, DocumentQuery } from './documentFilters';
 import { api } from './api/client';
 
 /** Giống web: src/api/services/voucher.service.ts */
@@ -26,63 +21,12 @@ export const voucherService = {
   delete: (id: string) => api.delete<void>(`/api/app/voucher/${id}`),
 };
 
-export interface VoucherQuery {
-  voucherCode: string;
-  period: TimeRangeKey;
-  status?: VoucherStatus;
-  quickSearch?: string;
-}
+export type VoucherQuery = DocumentQuery;
 
 const PAGE_SIZE = 20;
 
-const buildFilters = ({
-  voucherCode,
-  period,
-  status,
-}: VoucherQuery): FilterCondition[] => {
-  const filters: FilterCondition[] = [
-    {
-      id: 'idVoucherCode',
-      columnName: 'voucherCode',
-      columnType: 'string',
-      operator: '=',
-      value: voucherCode,
-      hidden: true,
-    },
-  ];
-  const range = getTimeRange(period);
-  if (range) {
-    filters.push(
-      {
-        id: 'idVoucherFromDate',
-        columnName: 'voucherDate',
-        columnType: 'date',
-        operator: '>=',
-        value: range.from,
-        hidden: true,
-      },
-      {
-        id: 'idVoucherToDate',
-        columnName: 'voucherDate',
-        columnType: 'date',
-        operator: '<=',
-        value: range.to,
-        hidden: true,
-      },
-    );
-  }
-  if (status !== undefined) {
-    filters.push({
-      id: 'idStatus',
-      columnName: 'status',
-      columnType: 'int',
-      operator: '=',
-      value: status,
-      hidden: true,
-    });
-  }
-  return filters;
-};
+const buildFilters = (q: VoucherQuery) =>
+  buildDocumentFilters(q, 'voucherDate');
 
 const SORTERS = [
   { columnName: 'voucherDate', operator: 'desc' as const },
@@ -184,6 +128,8 @@ export const useDeleteVoucher = () => {
         queryKey: ['voucher', orgId],
         predicate: q => q.queryKey[2] !== 'detail',
       });
+      // Số đếm trên màn tổng quan phân hệ dùng chung (Mua hàng...)
+      queryClient.invalidateQueries({ queryKey: ['document-count', orgId] });
     },
   });
 };

@@ -111,10 +111,6 @@
       "vouchersThisMonth": "this month"
     },
     "flows": {
-      "cashReceipt": "Cash receipt",
-      "cashPayment": "Cash payment",
-      "bankCredit": "Bank credit note",
-      "bankDebit": "Bank debit note",
       "cashCount": "Cash count",
       "bankReconcile": "Bank reconciliation",
       "cashOutExchange": "Cash-out exchange rate"
@@ -126,55 +122,6 @@
       "currency": "Currencies",
       "cashFlowItem": "Cash flow items",
       "defaultAccount": "Default accounts"
-    },
-    "status": {
-      "all": "All",
-      "posted": "Posted",
-      "draft": "Draft"
-    },
-    "list": {
-      "searchPlaceholder": "Search number, partner, reason...",
-      "total": "{{count}} vouchers",
-      "empty": "No vouchers",
-      "emptyDesc": "No vouchers match the current filters.",
-      "longPressHint": "Long-press a voucher for more actions."
-    },
-    "voucher": {
-      "info": "General",
-      "partner": "Partner",
-      "address": "Address",
-      "taxCode": "Tax code",
-      "payer": "Paid by",
-      "receiver": "Received by",
-      "reason": "Reason",
-      "bankAccount": "Bank account",
-      "invoiceNo": "Invoice no.",
-      "attached": "Attachments",
-      "defaultAccount": "Default account",
-      "createdBy": "Created by",
-      "entries": "Entries ({{count}})",
-      "noEntries": "No entries",
-      "debit": "Dr",
-      "credit": "Cr",
-      "total": "Total",
-      "exchange": "Rate {{rate}} · {{amount}} {{base}}",
-      "amountBeforeTax": "Amount before tax",
-      "taxAmount": "Tax",
-      "taxes": "Taxes ({{count}})",
-      "taxRate": "Tax rate {{rate}}%",
-      "taxPartner": "Tax declarant",
-      "invoice": "Invoice",
-      "invoiceNumber": "No. {{no}}"
-    },
-    "actions": {
-      "view": "View details"
-    },
-    "delete": {
-      "title": "Delete voucher",
-      "confirm": "Delete voucher '{{no}}'? This cannot be undone.",
-      "action": "Delete",
-      "button": "Delete voucher",
-      "failed": "Could not delete voucher"
     }
   },
   "permissions": {
@@ -331,5 +278,309 @@
       "empty": "No transactions",
       "emptyDesc": "This fund has no receipts or payments in the selected period."
     }
+  },
+  "documents": {
+    "types": {
+      "PTT": "Cash receipt",
+      "PCT": "Cash payment",
+      "GBC": "Bank credit note",
+      "GBN": "Bank debit note",
+      "VPI": "Receive invoice",
+      "BCN": "Offsetting payable",
+      "CLT": "Offsetting settlement",
+      "DMH": "Purchase order",
+      "HDM": "Purchase contract",
+      "PNH": "Purchase voucher",
+      "PNK": "Import voucher",
+      "NXT": "Direct import export",
+      "PCP": "Expense receipt",
+      "MDV": "Purchase service voucher",
+      "PMH": "Domestic purchase (no warehouse)",
+      "PMK": "Import purchase (no warehouse)",
+      "XTL": "Purchase return",
+      "GHM": "Purchase discount",
+      "PBG": "Quotation",
+      "DBH": "Sales order",
+      "HDB": "Sales contract",
+      "PBH": "Sales invoice",
+      "PDV": "Service invoice",
+      "PXK": "Export invoice",
+      "VSI": "Issue invoice",
+      "PTL": "Sales return",
+      "GHB": "Sales discount",
+      "LSX": "Production order",
+      "LRP": "Assembly voucher",
+      "TDO": "Disassembly voucher",
+      "PXH": "Stock issue",
+      "NKH": "Import to stock",
+      "PDC": "Stock transfer",
+      "GTT": "Assets increase",
+      "DCT": "Assets transfer",
+      "DGT": "Assets revaluation",
+      "GGT": "Assets decrease",
+      "KKT": "Assets inventory",
+      "PTS": "Depreciation vouchers",
+      "GTC": "Tools increase",
+      "DCC": "Tools transfer",
+      "DGC": "Tools revaluation",
+      "GGC": "Tools decrease",
+      "KKC": "Tools inventory",
+      "PCC": "Allocation vouchers"
+    },
+    "status": {
+      "all": "All",
+      "posted": "Posted",
+      "draft": "Draft"
+    },
+    "list": {
+      "searchPlaceholder": "Search number, partner, reason...",
+      "total": "{{count}} vouchers",
+      "empty": "No vouchers",
+      "emptyDesc": "No vouchers match the current filters.",
+      "longPressHint": "Long-press a voucher for more actions."
+    },
+    "voucher": {
+      "info": "General",
+      "partner": "Partner",
+      "address": "Address",
+      "taxCode": "Tax code",
+      "payer": "Paid by",
+      "receiver": "Received by",
+      "reason": "Reason",
+      "bankAccount": "Bank account",
+      "invoiceNo": "Invoice no.",
+      "attached": "Attachments",
+      "defaultAccount": "Default account",
+      "createdBy": "Created by",
+      "entries": "Entries ({{count}})",
+      "noEntries": "No entries",
+      "debit": "Dr",
+      "credit": "Cr",
+      "total": "Total",
+      "exchange": "Rate {{rate}} · {{amount}} {{base}}",
+      "amountBeforeTax": "Amount before tax",
+      "taxAmount": "Tax",
+      "taxes": "Taxes ({{count}})",
+      "taxRate": "Tax rate {{rate}}%",
+      "taxPartner": "Tax declarant",
+      "invoice": "Invoice",
+      "invoiceNumber": "No. {{no}}",
+      "contact": "Contact"
+    },
+    "actions": {
+      "view": "View details"
+    },
+    "delete": {
+      "title": "Delete voucher",
+      "confirm": "Delete voucher '{{no}}'? This cannot be undone.",
+      "action": "Delete",
+      "button": "Delete voucher",
+      "failed": "Could not delete voucher"
+    },
+    "order": {
+      "details": "Details ({{count}})",
+      "noDetails": "No detail lines",
+      "goodsAmount": "Goods amount",
+      "discount": "Discount",
+      "tax": "VAT",
+      "total": "Total",
+      "deliveryDate": "Delivery date",
+      "deliveryLocation": "Delivery location",
+      "contact": "Contact",
+      "description": "Description",
+      "employee": "Employee",
+      "warehouse": "Warehouse {{code}}",
+      "toWarehouse": "→ warehouse {{code}}",
+      "lineDiscount": "Disc. {{amount}}",
+      "unknownProduct": "(No product code)",
+      "searchLines": "Search product code or name...",
+      "shownLines": "{{shown}}/{{total}} lines",
+      "noMatch": "No matching lines",
+      "backToTop": "Back to top"
+    },
+    "asset": {
+      "lines": "Details ({{count}})",
+      "noLines": "No detail lines",
+      "minutes": "Minutes {{no}} · {{date}}",
+      "remainingShort": "Remaining",
+      "quantityShort": "Qty {{qty}} {{unit}}",
+      "months": "{{count}} months",
+      "deleteButton": "Delete asset",
+      "deleteButton_tool": "Delete tool",
+      "sections": {
+        "value": "Value",
+        "extra": "Additional info"
+      },
+      "fields": {
+        "partner": "Partner",
+        "inventoryDate": "Inventory date",
+        "minutes": "Minutes",
+        "handoverPerson": "Handed over by",
+        "receiverPerson": "Received by",
+        "reason": "Reason",
+        "conclusion": "Conclusion",
+        "increaseVoucher": "Increase voucher",
+        "department": "Department",
+        "quantity": "Quantity",
+        "price": "Unit price",
+        "description": "Description",
+        "originalCost": "Original cost",
+        "originalCost_tool": "Value",
+        "depreciableValue": "Depreciable value",
+        "depreciableValue_tool": "Allocable value",
+        "accumulatedDepreciation": "Accumulated depreciation",
+        "accumulatedDepreciation_tool": "Accumulated allocation",
+        "remainingValue": "Remaining value",
+        "depreciationSection": "Depreciation",
+        "depreciationSection_tool": "Allocation",
+        "depreciationStartDate": "Depreciation start",
+        "depreciationStartDate_tool": "Allocation start",
+        "usefulLife": "Useful life",
+        "monthlyDepreciation": "Monthly depreciation",
+        "monthlyDepreciation_tool": "Monthly allocation",
+        "originalCostAccount": "Original cost account",
+        "originalCostAccount_tool": "Value account",
+        "depreciationAccount": "Depreciation account",
+        "depreciationAccount_tool": "Allocation account",
+        "notDepreciated": "Not depreciated",
+        "notDepreciated_tool": "Not allocated",
+        "serialNo": "Serial no.",
+        "manufacturer": "Manufacturer",
+        "countryOfOrigin": "Country of origin",
+        "manufactureYear": "Year of manufacture",
+        "supplier": "Supplier",
+        "note": "Note"
+      },
+      "line": {
+        "department": "Department {{code}}",
+        "departments": "Department {{from}} → {{to}}",
+        "transferQty": "Transfer qty {{qty}}",
+        "allocation": "Allocation {{pct}}% · Acc. {{account}}",
+        "remainingValue": "Remaining {{before}} → {{after}}",
+        "remainingMonths": "Remaining months {{before}} → {{after}}",
+        "monthlyAfter": "Monthly after {{value}}",
+        "originalCost": "Original cost {{value}}",
+        "accumulated": "Accum. dep. {{value}}",
+        "decreaseQty": "Decrease qty {{qty}}",
+        "quantities": "Book {{book}} · Counted {{counted}} · Diff {{diff}}"
+      }
+    }
+  },
+  "purchase": {
+    "categories": {
+      "partner2": "Supplier list",
+      "product": "Product",
+      "unitOfMeasure": "Unit of measure",
+      "warehouse": "Warehouse list",
+      "expense": "Expense items",
+      "origin": "Origin"
+    },
+    "flow": {
+      "receive": "Receive goods and services",
+      "processInputInvoice": "Process input invoice",
+      "payment": "Invoice payment",
+      "offset": "Offsetting payable",
+      "title": "Business flow"
+    }
+  },
+  "flow": {
+    "subItems": "{{count}} document types",
+    "comingSoon": "Coming to mobile",
+    "open": "Open"
+  },
+  "sales": {
+    "flow": {
+      "title": "Business flow",
+      "revenue": "Revenue recognition",
+      "offset": "Offsetting payable",
+      "payment": "Invoice payment"
+    },
+    "categories": {
+      "partner1": "Customer list",
+      "product": "Product",
+      "unitOfMeasure": "Unit of measure",
+      "warehouse": "Warehouse list",
+      "origin": "Origin"
+    }
+  },
+  "inventory": {
+    "flow": {
+      "title": "Business flow",
+      "assembly": "Assembly, disassembly",
+      "receipt": "Stock receipt",
+      "costing": "Inventory costing",
+      "stockTake": "Stock take"
+    },
+    "categories": {
+      "warehouse": "Warehouse list",
+      "lotBatch": "Lot batch list",
+      "origin": "Origin",
+      "unitOfMeasure": "Unit of measure",
+      "productGroup": "Product group",
+      "product": "Product"
+    }
+  },
+  "assets": {
+    "tabs": {
+      "assets": "Assets",
+      "tools": "Tools"
+    },
+    "flow": {
+      "title": "Business flow",
+      "assetsCalculate": "Calculate depreciation",
+      "toolsCalculate": "Calculate allocation"
+    },
+    "categories": {
+      "department": "Departments",
+      "fixedAssetGroup": "Fixed asset/tool groups",
+      "account": "Chart of accounts"
+    }
+  },
+  "tools": {
+    "taskWaiting": "The task has been received and is awaiting processing. Please wait for it to be completed.",
+    "inventoryCost": {
+      "title": "Inventory costing",
+      "intro": "Recalculate the cost of goods issued in the period. Leave warehouse / product empty to calculate for all.",
+      "warehouse": "Warehouse",
+      "allWarehouses": "All warehouses",
+      "products": "Products",
+      "allProducts": "All products",
+      "productsSelected": "{{count}} products selected",
+      "confirm": "Calculate inventory cost from {{from}} to {{to}}?",
+      "failed": "Could not submit the costing task"
+    },
+    "submit": "Accept",
+    "depreciation": {
+      "title": "Calculate depreciation",
+      "intro": "Calculate fixed asset depreciation for the selected period and generate depreciation vouchers.",
+      "confirm": "Calculate asset depreciation from {{from}} to {{to}}?",
+      "failed": "Could not submit the depreciation task"
+    },
+    "allocation": {
+      "title": "Calculate allocation",
+      "intro": "Calculate tool allocation for the selected period and generate allocation vouchers.",
+      "confirm": "Calculate tool allocation from {{from}} to {{to}}?",
+      "failed": "Could not submit the allocation task"
+    },
+    "cashOutExchange": {
+      "title": "Cash-out exchange rate",
+      "intro": "Recalculate the exchange rate of foreign currency cash outflows in the period and post differences to financial income / expense accounts.",
+      "gainAccount": "Exchange gain account (financial income)",
+      "lossAccount": "Exchange loss account (financial expense)",
+      "noAccount": "No account selected",
+      "currencies": "Foreign currencies",
+      "selectAll": "Select all",
+      "noCurrency": "No active foreign currency",
+      "confirm": "Calculate cash-out exchange rate from {{from}} to {{to}}?",
+      "failed": "Could not submit the exchange rate task",
+      "negativeTitle": "Negative foreign currency balance",
+      "balanceBefore": "Balance {{value}}",
+      "amount": "Amount {{value}}"
+    }
+  },
+  "picker": {
+    "searchPlaceholder": "Search code or name...",
+    "done": "Done ({{count}})",
+    "clear": "Clear"
   }
 }

@@ -58,3 +58,37 @@ export { default as Lock } from 'lucide-react-native/icons/lock';
 export { default as LogOut } from 'lucide-react-native/icons/log-out';
 export { default as User } from 'lucide-react-native/icons/user';
 export { default as X } from 'lucide-react-native/icons/x';
+
+// Chứng từ mua hàng
+export { default as FilePenLine } from 'lucide-react-native/icons/file-pen-line';
+export { default as PackagePlus } from 'lucide-react-native/icons/package-plus';
+export { default as PackageOpen } from 'lucide-react-native/icons/package-open';
+export { default as Ship } from 'lucide-react-native/icons/ship';
+export { default as Truck } from 'lucide-react-native/icons/truck';
+export { default as ReceiptText } from 'lucide-react-native/icons/receipt-text';
+export { default as Undo2 } from 'lucide-react-native/icons/undo-2';
+export { default as BadgePercent } from 'lucide-react-native/icons/badge-percent';
+export { default as BriefcaseBusiness } from 'lucide-react-native/icons/briefcase-business';
+export { default as Handshake } from 'lucide-react-native/icons/handshake';
+export { default as Boxes } from 'lucide-react-native/icons/boxes';
+export { default as Workflow } from 'lucide-react-native/icons/workflow';
+export { default as ArrowUp } from 'lucide-react-native/icons/arrow-up';
+
+// Chứng từ bán hàng
+export { default as ClipboardList } from 'lucide-react-native/icons/clipboard-list';
+export { default as Receipt } from 'lucide-react-native/icons/receipt';
+
+// Chứng từ kho
+export { default as Factory } from 'lucide-react-native/icons/factory';
+export { default as Puzzle } from 'lucide-react-native/icons/puzzle';
+export { default as Unplug } from 'lucide-react-native/icons/unplug';
+export { default as PackageMinus } from 'lucide-react-native/icons/package-minus';
+export { default as PackageCheck } from 'lucide-react-native/icons/package-check';
+export { default as Warehouse } from 'lucide-react-native/icons/warehouse';
+
+// Tài sản - công cụ
+export { default as TrendingUp } from 'lucide-react-native/icons/trending-up';
+export { default as SquareMinus } from 'lucide-react-native/icons/square-minus';
+export { default as Hammer } from 'lucide-react-native/icons/hammer';
+export { default as FileChartColumn } from 'lucide-react-native/icons/file-chart-column';
+export { default as TrendingDown } from 'lucide-react-native/icons/trending-down';

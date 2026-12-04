@@ -26,6 +26,8 @@ interface Props {
   onChange: (key: TimeRangeKey) => void;
   /** Có lựa chọn "Tất cả" (danh sách chứng từ). Báo cáo bắt buộc có ngày -> false */
   allowAll?: boolean;
+  /** Chỉ tháng / quý / năm — bỏ nhóm Ngày & tuần (web: TimeRange forMonth / MONTH_OPTIONS) */
+  forMonth?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -38,6 +40,7 @@ export const TimeRangeSelect: React.FC<Props> = ({
   value,
   onChange,
   allowAll,
+  forMonth,
   style,
 }) => {
   const { t } = useTranslation();
@@ -145,16 +148,18 @@ export const TimeRangeSelect: React.FC<Props> = ({
             </Pressable>
           ) : null}
 
-          {TIME_RANGE_GROUPS.map(group => (
-            <View key={group.key} style={styles.group}>
-              <Text style={styles.groupTitle}>
-                {t(`timeRange.groups.${group.key}`)}
-              </Text>
-              <View style={styles.grid}>
-                {group.items.map(k => renderOption(k, group.columns))}
+          {TIME_RANGE_GROUPS.filter(g => !forMonth || g.key !== 'day').map(
+            group => (
+              <View key={group.key} style={styles.group}>
+                <Text style={styles.groupTitle}>
+                  {t(`timeRange.groups.${group.key}`)}
+                </Text>
+                <View style={styles.grid}>
+                  {group.items.map(k => renderOption(k, group.columns))}
+                </View>
               </View>
-            </View>
-          ))}
+            ),
+          )}
         </ScrollView>
       </BottomSheet>
     </>

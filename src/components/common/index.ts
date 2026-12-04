@@ -8,3 +8,4 @@ export * from './BottomSheet';
 export * from './TimeRangeSelect';
 export * from './AppSwitch';
 export * from './blocks';
+export * from './SearchSelectSheet';

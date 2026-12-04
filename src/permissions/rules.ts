@@ -37,6 +37,21 @@ export const PERMISSIONS = {
     currency: 'VaOneApi.Currencies.View',
     cashFlowItem: 'VaOneApi.CashFlowItems.View',
     defaultAccount: 'VaOneApi.DefaultAccounts.View',
+    // Mua hàng - phải trả
+    // Bán hàng - phải thu (web dùng chung Partner_Management_View)
+    partner1: 'VaOneApi.Partners.View',
+    partner2: 'VaOneApi.Partners.View',
+    product: 'VaOneApi.Products.View',
+    unitOfMeasure: 'VaOneApi.UnitsOfMeasure.View',
+    warehouse: 'VaOneApi.Warehouses.View',
+    expense: 'VaOneApi.Expenses.View',
+    origin: 'VaOneApi.Origins.View',
+    // Hàng tồn kho
+    lotBatch: 'VaOneApi.LotBatches.View',
+    productGroup: 'VaOneApi.ProductGroups.View',
+    // Tài sản - công cụ
+    department: 'VaOneApi.Departments.View',
+    fixedAssetGroup: 'VaOneApi.FixedAssetGroups.View',
   } as Record<string, PermissionKey>,
 } as const;
 

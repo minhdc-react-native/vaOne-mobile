@@ -14,10 +14,13 @@ App React Native quản trị dữ liệu kế toán của VACOM. Giao tiếp v�
 - Backend: ABP / OpenIddict "VaOneApi" (`src/config/env.ts`). Nghiệp vụ, API và kiểu dữ liệu **sao từ web** `/Volumes/VACOM/Projects/Web/vaOnline2026/src` (`api/`, `features/`). Ghi nguồn web ở đầu file mobile tương ứng.
 
 ## Kiểm tra trước khi báo xong
-```bash
-npx tsc --noEmit && npx eslint src && npx jest
-yarn -s react-native bundle --platform ios --dev false --entry-file index.js --bundle-output <scratch>/x.bundle
-```
+`yarn -s verify` (script `scripts/verify.sh`: tsc, eslint, jest, Metro bundle iOS). Không tự build native.
+
+## Skill của dự án (`.claude/skills/`)
+- `verify` — chạy kiểm tra toàn bộ
+- `port-from-web` — chuyển tính năng từ web vaOnline2026
+- `new-document` — thêm mã chứng từ (voucher / order)
+- `new-module` — dựng phân hệ theo sơ đồ luồng của web
 
 ## Quy ước code
 - Import qua alias `@/` (→ `src/`).
@@ -26,7 +29,7 @@ yarn -s react-native bundle --platform ios --dev false --entry-file index.js --b
 - **Ưu tiên tối thiểu thư viện:** dùng `fetch` (`services/api/client.ts`), `Intl` (`utils/format.ts`), `rules` của react-hook-form, `Animated` của RN. Mọi thư viện mới phải có lý do về hiệu năng hoặc dung lượng. Không thêm axios, zod, moment/dayjs, react-native-localize.
 - State: zustand + persist, luôn dùng selector (`useAuthStore(s => s.x)`), không destructure cả store.
 - Dữ liệu server: react-query; query key bắt đầu bằng `[domain, orgUnitId, ...]`, chỉ chạy khi `enabled: !!orgId`.
-- Danh sách dài: `FlatList`/`SectionList` (hoặc FlashList), không dùng `ScrollView` + `map`.
+- Danh sách dài: `FlatList`/`SectionList` (hoặc FlashList), không dùng `ScrollView` + `map`. Màn chi tiết có thể nhiều dòng (VD: order ~1000 dòng): cả màn là 1 `FlatList` — thông tin chung ở `ListHeaderComponent`, tổng tiền ở `ListFooterComponent`, dòng là component `memo` riêng; tìm trong dòng bằng `useDeferredValue` (mẫu: `OrderDetailScreen`).
 - Chuỗi hiển thị: luôn đặt trong `src/i18n/locales/vi.json` và `en.json` (thêm đủ cả hai).
 - Phân quyền: key ABP `VaOneApi.*` trong `src/permissions/rules.ts`, kiểm tra bằng `usePermissions().can`.
 
@@ -36,16 +39,21 @@ yarn -s react-native bundle --platform ios --dev false --entry-file index.js --b
 - Modal chọn/lọc: dùng `BottomSheet` (`components/common`): nền mờ phủ toàn màn hình hiện dần, chỉ bảng trượt lên. Không dùng `<Modal animationType="slide">` vì nó trượt cả lớp nền mờ.
 - Công tắc bật/tắt: dùng `AppSwitch` (40×24, giống nhau iOS/Android), không dùng `Switch` native (iOS cố định 51×31).
 - Lọc thời gian (chứng từ, báo cáo): dùng `TimeRangeSelect` + `utils/timeRange.ts` (mã kỳ giống web: `this_month`, `jan`…`dec`, `q1`…`q4`…). Danh sách chứng từ dùng `allowAll`; báo cáo thì không, và gửi mã kỳ lên server qua tham số `time`.
+- `ListHeaderComponent` / `ListFooterComponent` / `ListEmptyComponent` không nhận `null` (lỗi TS2322) → dùng `undefined`.
 - RN 0.88 đã bỏ `StyleSheet.absoluteFillObject`: dùng `StyleSheet.absoluteFill` (style prop) hoặc tự viết `position: 'absolute', top/right/bottom/left: 0`.
 - Logo: `AppLogo` / `src/assets/images.ts` (logo chữ đỏ, chỉ đặt trên nền sáng).
 
 ## Cấu trúc phân hệ
 - 11 phân hệ khai báo trong `src/constants/menu.ts`; mỗi phân hệ nằm trong `src/screens/modules/<tên>/`.
-- Phân hệ có nhiều màn hình thì dùng stack riêng (mẫu: `cashBank/CashBankStack.tsx`, cấu hình trong `cashBankConfig.ts`). UI **riêng** phân hệ ở `modules/<tên>/components/`; khối UI dùng chung (`Card`, `Chip`, `SectionHeader`, `LinkRow`) ở `src/components/common/blocks.tsx`.
+- Phân hệ dùng stack riêng tạo bằng `createModuleStack(homeRoute, HomeScreen, titleKey)` (`src/navigation/createModuleStack.tsx`): màn tổng quan + toàn bộ màn dùng chung (`SHARED_SCREENS`). ParamList phân hệ = `{ <Home>: undefined } & SharedStackParamList`; trong `menu.ts` đặt `headerShown: false`. Mẫu: `purchase/`, `sales/` — chỉ khai báo `ModuleHomeConfig` trong `<tên>Config.ts` (theo sơ đồ luồng của web), màn tổng quan dùng chung `ModuleHomeScreen` (`src/components/module/`). `cashBank/` còn màn viết riêng. Khối UI dùng chung (`Card`, `Chip`, `SectionHeader`, `LinkRow`, `FlowTile`) ở `src/components/common/blocks.tsx`.
+- Màn tổng quan phân hệ: khai báo `<TÊN>_FLOW: FlowNode[]` theo sơ đồ luồng của web (xếp theo cột trái → phải) và render bằng `FlowGrid` (`src/components/module/`). Nút web có `children` gồm **các mã khác nhau** → `kind: 'menu'` (1 ô, chạm mở submenu `BottomSheet`); children cùng mã khác layout (VD: PTT voucher01/voucher02 ở Tiền mặt) → chỉ 1 ô `document`. Nghiệp vụ chưa làm → `kind: 'tool'`. Lọc quyền bằng `filterFlowNodes`.
+- **Chứng từ dùng chung** `src/screens/documents/`: `voucher/` (API `/api/app/voucher`), `order/` (API `/api/app/order`), `assetVoucher/` (chứng từ tài sản/công cụ, API `/api/app/fixed-asset-voucher`, chi tiết theo nghiệp vụ DC/DG/GG/KK), `asset/` (sổ tài sản/công cụ — Ghi tăng GTT/GTC, API `/api/app/fixed-asset-tools` lọc `type`). Danh sách mới dùng khung `components/DocumentListView` + `useDocumentDelete` / `useDocumentMenu`, đăng ký qua `DOCUMENT_SCREENS`, chặn quyền bằng `withDocumentPermission` (VaOneApi.Vouchers.{code}.View — web dùng chung cho cả order). Mỗi mã chứng từ khai báo 1 lần trong `src/constants/documentTypes.ts` (kind voucher|order, icon, màu, hướng thu/chi) + tên ở i18n `documents.types.<MÃ>`; mở bằng `documentListRoute(code)` / `documentDetailRoute(code)`. Order: chi tiết chỉ hiện `details`, thuế chỉ ở khối tổng tiền. Số đếm ô nghiệp vụ: `useDocumentCounts`.
 - **Danh mục và báo cáo là dùng chung, không đặt trong phân hệ:**
   - Danh mục: `src/screens/categories/<tên>/`, route trong `CategoryStackParamList`, đăng ký ở `screens/categories/index.ts` (`CATEGORY_SCREENS` đã gắn quyền qua `withPermission`, `CATEGORY_ROUTES` mã web → route). Mẫu: Hệ thống tài khoản.
   - Báo cáo: `src/screens/reports/<tên>/`, route trong `ReportStackParamList`, đăng ký ở `screens/reports/index.ts` (`REPORT_SCREENS`, `REPORT_ROUTES` mã báo cáo web → route). Chuỗi i18n ở `reports.titles.<mã web>` và `reports.<tên>.*`. Mẫu: Sổ quỹ tiền mặt.
   - Stack phân hệ nào cần: gộp `CategoryStackParamList & ReportStackParamList` vào ParamList, render `[...CATEGORY_SCREENS, ...REPORT_SCREENS].map(s => <Stack.Screen key name component options={({route}) => s.options(t, route.params)} />)`, mở bằng `CATEGORY_ROUTES[id]` / `REPORT_ROUTES[id]` (không có = "đang xây dựng").
   - Không import gì từ `screens/modules/*` trong danh mục/báo cáo. Mở chứng từ từ báo cáo: kiểm tra `routeNames.includes('VoucherDetail')` và `hasVoucherDetail(code)` (`src/constants/vouchers.ts`).
   - Logic xử lý dữ liệu tách ra file `*Utils.ts` thuần và có unit test trong `__tests__/`.
+- **Công cụ / nghiệp vụ xử lý** (web: node `isForm`, VD Tính giá xuất kho): `src/screens/tools/<tên>/`, route trong `ToolStackParamList`, đăng ký `TOOL_SCREENS` (gắn quyền bằng `withPermission`), node `{ kind: 'tool', route }` trong FLOW. Dùng khung `tools/components/ToolFormLayout` + `useToolSubmit` (hỏi xác nhận → gửi → báo `tools.taskWaiting` → `goBack()`). Node cần tham số: `routeParams`. Lỗi nghiệp vụ có dữ liệu kèm (VD `CashOut:NegativeBalance`) → tham số `handleError` của `useToolSubmit`, đọc `ApiError.data.error.{code,data}`. Ô chọn dùng `tools/components/PickerField`. Mẫu: `tools/inventoryCost`, `tools/depreciation` (1 màn cho type 1/2), `tools/cashOutExchange`. Màn `cashBank` viết riêng: nút công cụ mở bằng `ToolItem.route`.
+- Chọn danh mục (kho, hàng hóa...): `SearchSelectSheet` (`components/common`) — tìm trên server + tải thêm, chọn 1 / nhiều; nguồn trong `services/lookupService.ts`.
 - Form sửa: react-hook-form `rules` với message là key i18n; hỏi lại khi rời màn chưa lưu bằng `usePreventRemove(isDirty && !saved, …)` + `headerBackButtonMenuEnabled: false` trên screen. **Không** dùng listener `beforeRemove` + `preventDefault` (native-stack đóng màn native trước, gây lỗi "removed natively but didn't get removed JS state"). Sau khi lưu: `setSaved(true)` rồi `goBack()` trong effect. Nút Lưu cố định ở đáy. Android `Alert` tối đa 3 nút.

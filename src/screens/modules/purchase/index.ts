@@ -1,1 +1,1 @@
-export { default } from './PurchaseScreen';
+export { default } from './PurchaseStack';

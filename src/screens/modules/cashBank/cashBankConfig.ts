@@ -1,6 +1,4 @@
 import {
-  ArrowDownLeft,
-  ArrowUpRight,
   BookOpenText,
   ClipboardCheck,
   Coins,
@@ -10,78 +8,28 @@ import {
   Scale,
 } from '@/theme/icons';
 import { colors } from '@/theme';
-import { PERMISSIONS, voucherPermission } from '@/permissions/rules';
+import { PERMISSIONS } from '@/permissions/rules';
+import {
+  DOCUMENT_TYPES,
+  DocumentTypeConfig,
+  documentViewPermission,
+} from '@/constants/documentTypes';
 
 /**
  * Cấu hình phân hệ Tiền mặt - tiền gửi, bám theo web:
  * vaOnline2026/src/features/cash-bank/cash-bank-config.ts
  */
 
+/** 4 loại voucher của phân hệ — cấu hình (tên, icon, màu...) ở registry chung */
 export type VoucherCode = 'PTT' | 'PCT' | 'GBC' | 'GBN';
+export const VOUCHER_CODES: VoucherCode[] = ['PTT', 'PCT', 'GBC', 'GBN'];
 
-export interface VoucherTypeConfig {
-  code: VoucherCode;
-  titleKey: string;
-  /** Tiền vào (thu) hay tiền ra (chi) */
-  direction: 'in' | 'out';
-  group: 'cash' | 'bank';
-  icon: IconType;
-  color: string;
-  tint: string;
-  /** Nhãn của trường contactName (Người nộp / Người nhận) */
-  contactKey: string;
-}
+export const VOUCHER_TYPES = Object.fromEntries(
+  VOUCHER_CODES.map(c => [c, DOCUMENT_TYPES[c]]),
+) as Record<VoucherCode, DocumentTypeConfig>;
 
-export const VOUCHER_TYPES: Record<VoucherCode, VoucherTypeConfig> = {
-  PTT: {
-    code: 'PTT',
-    titleKey: 'cashBank.flows.cashReceipt',
-    direction: 'in',
-    group: 'cash',
-    icon: ArrowDownLeft,
-    color: colors.success,
-    tint: colors.successLight,
-    contactKey: 'cashBank.voucher.payer',
-  },
-  PCT: {
-    code: 'PCT',
-    titleKey: 'cashBank.flows.cashPayment',
-    direction: 'out',
-    group: 'cash',
-    icon: ArrowUpRight,
-    color: colors.primary,
-    tint: colors.primaryLight,
-    contactKey: 'cashBank.voucher.receiver',
-  },
-  GBC: {
-    code: 'GBC',
-    titleKey: 'cashBank.flows.bankCredit',
-    direction: 'in',
-    group: 'bank',
-    icon: ArrowDownLeft,
-    color: colors.info,
-    tint: colors.infoLight,
-    contactKey: 'cashBank.voucher.payer',
-  },
-  GBN: {
-    code: 'GBN',
-    titleKey: 'cashBank.flows.bankDebit',
-    direction: 'out',
-    group: 'bank',
-    icon: ArrowUpRight,
-    color: colors.warning,
-    tint: colors.warningLight,
-    contactKey: 'cashBank.voucher.receiver',
-  },
-};
-
-export const VOUCHER_CODES = Object.keys(VOUCHER_TYPES) as VoucherCode[];
-
-/** Quyền xem / xóa theo loại chứng từ (VaOneApi.Vouchers.{code}.*) */
-export const voucherViewPermission = (code: VoucherCode) =>
-  voucherPermission(code, 'View');
-export const voucherDeletePermission = (code: VoucherCode) =>
-  voucherPermission(code, 'Delete');
+/** Quyền xem theo loại chứng từ (VaOneApi.Vouchers.{code}.View) */
+export const voucherViewPermission = documentViewPermission;
 
 export interface ToolItem {
   id: string;
@@ -91,6 +39,8 @@ export interface ToolItem {
   icon: IconType;
   color: string;
   tint: string;
+  /** Màn công cụ trên mobile (screens/tools). Không có = "đang xây dựng" */
+  route?: 'CashOutExchange';
 }
 
 /** Nghiệp vụ khác trong luồng (web: renderType "other") */
@@ -118,6 +68,7 @@ export const TOOLS: Record<'cash' | 'bank' | 'other', ToolItem[]> = {
       id: 'cashOutExchange',
       titleKey: 'cashBank.flows.cashOutExchange',
       permission: PERMISSIONS.CashOutExchange,
+      route: 'CashOutExchange',
       icon: Coins,
       color: colors.success,
       tint: colors.successLight,

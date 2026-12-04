@@ -22,6 +22,7 @@ import { useAuthStore } from '@/store/authStore';
 import { colors, radius, spacing } from '@/theme';
 import type { NavigationProp, ParamListBase } from '@react-navigation/native';
 import type { ReportScreenProps } from '@/navigation/types';
+import { documentDetailRoute } from '@/constants/documentTypes';
 import type { Account } from '@/types/report';
 import { formatDate } from '@/utils/format';
 import { getTimeRange, TimeRangeKey } from '@/utils/timeRange';
@@ -31,8 +32,6 @@ import { CashBookEntryRow } from './components/CashBookEntryRow';
 import { CashBookSummary } from './components/CashBookSummary';
 
 type Props = ReportScreenProps<'CashBookReport'>;
-
-const VOUCHER_DETAIL_ROUTE = 'VoucherDetail';
 
 /** Ưu tiên 1111 (Tiền Việt Nam), sau đó TK chi tiết đầu tiên */
 const pickDefaultAccount = (list: Account[]) =>
@@ -95,15 +94,16 @@ const CashBookReportScreen: React.FC<Props> = ({ navigation }) => {
     setGroupKey(null);
   }, [params]);
 
-  // Báo cáo dùng chung: chỉ mở được chứng từ khi stack phân hệ hiện tại có màn VoucherDetail
-  const canOpenVoucher = (
-    navigation.getState().routeNames as string[]
-  ).includes(VOUCHER_DETAIL_ROUTE);
+  // Báo cáo dùng chung: chỉ mở được chứng từ khi stack hiện tại có màn chi tiết
+  // (stack phân hệ dùng createModuleStack đều có VoucherDetail + OrderDetail)
+  const routeNames = navigation.getState().routeNames as string[];
+  const canOpenVoucher =
+    routeNames.includes('VoucherDetail') && routeNames.includes('OrderDetail');
   const openVoucher = useCallback(
     (e: CashBookEntry) =>
       e.voucher &&
       (navigation as unknown as NavigationProp<ParamListBase>).navigate(
-        VOUCHER_DETAIL_ROUTE,
+        documentDetailRoute(e.voucher.code),
         { id: e.voucher.id, code: e.voucher.code },
       ),
     [navigation],
