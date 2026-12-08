@@ -9,3 +9,5 @@ export * from './TimeRangeSelect';
 export * from './AppSwitch';
 export * from './blocks';
 export * from './SearchSelectSheet';
+export * from './FileImage';
+export * from './ImageGallery';

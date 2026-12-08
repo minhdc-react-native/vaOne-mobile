@@ -286,3 +286,20 @@ export const documentListRoute = (code: string) =>
   LIST_ROUTE[getDocumentType(code)?.kind ?? 'voucher'];
 export const documentDetailRoute = (code: string) =>
   DETAIL_ROUTE[getDocumentType(code)?.kind ?? 'voucher'];
+
+/**
+ * Voucher sinh từ order (có `orderInfo`) thì mở màn order của chứng từ gốc —
+ * web: voucherPage.tsx dùng OrderForm với id = orderInfo.id. Trả về `undefined`
+ * nếu không có order hoặc mã order chưa khai báo trên mobile.
+ */
+export const linkedOrderParams = (
+  orderInfo?: {
+    id?: string;
+    voucherCode?: string;
+  } | null,
+) =>
+  orderInfo?.id &&
+  orderInfo.voucherCode &&
+  getDocumentType(orderInfo.voucherCode)?.kind === 'order'
+    ? { id: orderInfo.id, code: orderInfo.voucherCode }
+    : undefined;

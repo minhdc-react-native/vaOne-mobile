@@ -5,12 +5,10 @@ import type { DocumentTypeConfig } from '@/constants/documentTypes';
 import { useNumberFormat } from '@/hooks/useNumberFormat';
 import { colors, radius, spacing } from '@/theme';
 import type { FixedAsset } from '@/types/fixedAsset';
-import { formatDate } from '@/utils/format';
 
 interface Props {
   item: FixedAsset;
   type: DocumentTypeConfig;
-  showDateHeader: boolean;
   onPress: (item: FixedAsset) => void;
   onLongPress?: (item: FixedAsset) => void;
   deleting?: boolean;
@@ -18,7 +16,7 @@ interface Props {
 
 /** 1 tài sản / công cụ trong sổ: mã, tên, phòng ban, nguyên giá, giá trị còn lại */
 export const AssetItem = memo<Props>(
-  ({ item, type, showDateHeader, onPress, onLongPress, deleting }) => {
+  ({ item, type, onPress, onLongPress, deleting }) => {
     const { t } = useTranslation();
     const { money } = useNumberFormat();
     const Icon = type.icon;
@@ -26,9 +24,6 @@ export const AssetItem = memo<Props>(
 
     return (
       <View>
-        {showDateHeader ? (
-          <Text style={styles.dateHeader}>{formatDate(item.voucherDate)}</Text>
-        ) : null}
         <Pressable
           onPress={() => onPress(item)}
           onLongPress={onLongPress ? () => onLongPress(item) : undefined}
@@ -81,14 +76,6 @@ export const AssetItem = memo<Props>(
 );
 
 const styles = StyleSheet.create({
-  dateHeader: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.textSecondary,
-    marginTop: spacing.md,
-    marginBottom: spacing.xs + 2,
-    marginLeft: spacing.xs,
-  },
   card: {
     flexDirection: 'row',
     gap: spacing.md,

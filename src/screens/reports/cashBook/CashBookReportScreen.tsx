@@ -235,7 +235,9 @@ const CashBookReportScreen: React.FC<Props> = ({ navigation }) => {
         keyExtractor={e => e.key}
         renderItem={renderItem}
         renderSectionHeader={({ section }) => (
-          <Text style={styles.date}>{formatDate(section.title)}</Text>
+          <View style={styles.date}>
+            <Text style={styles.dateText}>{formatDate(section.title)}</Text>
+          </View>
         )}
         ListHeaderComponent={header ?? undefined}
         ListEmptyComponent={
@@ -245,7 +247,8 @@ const CashBookReportScreen: React.FC<Props> = ({ navigation }) => {
             description={t('reports.cashBook.emptyDesc')}
           />
         }
-        stickySectionHeadersEnabled={false}
+        // Tiêu đề ngày dính trên đầu khi cuộn (Android mặc định tắt)
+        stickySectionHeadersEnabled
         contentContainerStyle={styles.list}
         refreshControl={
           <RefreshControl
@@ -327,13 +330,17 @@ const styles = StyleSheet.create({
     letterSpacing: 0.4,
     marginTop: spacing.sm,
   },
+  // Sticky: dùng padding (không margin) + nền để che dòng cuộn bên dưới
   date: {
+    backgroundColor: colors.background,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.sm,
+    paddingLeft: spacing.xs,
+  },
+  dateText: {
     fontSize: 13,
     fontWeight: '600',
     color: colors.textSecondary,
-    marginTop: spacing.lg,
-    marginBottom: spacing.sm,
-    marginLeft: spacing.xs,
   },
   center: {
     flex: 1,

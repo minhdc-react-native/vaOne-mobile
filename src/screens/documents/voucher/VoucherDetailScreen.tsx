@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -18,10 +18,16 @@ import type { DocumentScreenProps } from '@/navigation/types';
 import type { TaxDetail, VoucherDetail } from '@/types/voucher';
 import { formatDate } from '@/utils/format';
 import { useNumberFormat } from '@/hooks/useNumberFormat';
-import { directionSign, getDocumentType } from '@/constants/documentTypes';
+import {
+  directionSign,
+  getDocumentType,
+  linkedOrderParams,
+} from '@/constants/documentTypes';
 import { useVoucherDelete } from './hooks/useVoucherDelete';
 import { Card, SectionHeader } from '@/components/common';
 import { StatusBadge } from '../components/StatusBadge';
+import { ReferenceDocuments } from '../components/ReferenceDocuments';
+import { AllocationList } from './components/AllocationList';
 
 type Props = DocumentScreenProps<'VoucherDetail'>;
 
@@ -57,8 +63,18 @@ const VoucherDetailScreen: React.FC<Props> = ({ navigation, route }) => {
     isRefetching,
   } = useVoucherDetail(id);
   const { canDelete, confirmDelete, isDeleting } = useVoucherDelete(code);
+  const order = linkedOrderParams(v?.orderInfo);
+  const orderId = order?.id;
+  const orderCode = order?.code;
 
-  if (isLoading) {
+  // Mở voucher sinh từ order (VD từ báo cáo) → thay bằng màn order gốc
+  useEffect(() => {
+    if (orderId && orderCode) {
+      navigation.replace('OrderDetail', { id: orderId, code: orderCode });
+    }
+  }, [navigation, orderId, orderCode]);
+
+  if (isLoading || order) {
     return (
       <View style={styles.center}>
         <ActivityIndicator color={colors.primary} />
@@ -145,7 +161,9 @@ const VoucherDetailScreen: React.FC<Props> = ({ navigation, route }) => {
   };
   const Icon = type.icon;
   const details = v.details ?? [];
-  const showEntries = !HIDE_ENTRIES_CODES.has(v.voucherCode ?? code);
+  // Không có dòng hạch toán (VD chứng từ chỉ có liên kết thanh toán) → ẩn cả khối
+  const showEntries =
+    details.length > 0 && !HIDE_ENTRIES_CODES.has(v.voucherCode ?? code);
 
   const renderLine = (d: VoucherDetail, i: number) => {
     const partner = d.daPartnerName || d.caPartnerName;
@@ -170,7 +188,13 @@ const VoucherDetailScreen: React.FC<Props> = ({ navigation, route }) => {
             {d.caCode || '—'}
           </Text>
           <View style={styles.flex} />
-          <Text style={styles.lineAmount}>{money(d.amount, currency)}</Text>
+          {d.amount ? (
+            <Text style={styles.lineAmount}>{money(d.amount, currency)}</Text>
+          ) : (
+            <Text style={styles.meta} numberOfLines={1}>
+              {`≈ ${money(d.amountLC)} ${baseCurrency}`}
+            </Text>
+          )}
         </View>
         {d.description ? (
           <Text style={styles.lineDesc}>{d.description}</Text>
@@ -277,54 +301,48 @@ const VoucherDetailScreen: React.FC<Props> = ({ navigation, route }) => {
         />
       </Card>
 
+      <ReferenceDocuments items={v.referenceIds} />
+
       {showEntries ? (
-        <SectionHeader
-          title={t('documents.voucher.entries', { count: details.length })}
-        />
-      ) : null}
-      <Card style={!showEntries && styles.totalsOnly}>
-        {showEntries ? (
-          details.length ? (
-            details.map(renderLine)
-          ) : (
-            <Text style={styles.noLines}>
-              {t('documents.voucher.noEntries')}
-            </Text>
-          )
-        ) : null}
-        {showEntries ? (
-          <View style={styles.totals}>
-            {tax ? (
-              <>
-                <View style={styles.subTotalRow}>
-                  <Text style={styles.subTotalLabel}>
-                    {t('documents.voucher.amountBeforeTax')}
-                  </Text>
-                  <Text style={styles.subTotalValue}>
-                    {money(v.amount, currency)}
-                  </Text>
-                </View>
-                <View style={styles.subTotalRow}>
-                  <Text style={styles.subTotalLabel}>
-                    {t('documents.voucher.taxAmount')}
-                  </Text>
-                  <Text style={styles.subTotalValue}>
-                    {money(tax, currency)}
-                  </Text>
-                </View>
-              </>
-            ) : null}
-            <View style={styles.totalRow}>
-              <Text style={styles.totalLabel}>
-                {t('documents.voucher.total')}
-              </Text>
-              <Text style={[styles.totalValue, { color: type.color }]}>
-                {money(amount, currency, { keepZero: true })} {currency}
-              </Text>
+        <>
+          <SectionHeader
+            title={t('documents.voucher.entries', { count: details.length })}
+          />
+          <Card>
+            {details.map(renderLine)}
+            <View style={styles.totals}>
+              {tax ? (
+                <>
+                  <View style={styles.subTotalRow}>
+                    <Text style={styles.subTotalLabel}>
+                      {t('documents.voucher.amountBeforeTax')}
+                    </Text>
+                    <Text style={styles.subTotalValue}>
+                      {money(v.amount, currency)}
+                    </Text>
+                  </View>
+                  <View style={styles.subTotalRow}>
+                    <Text style={styles.subTotalLabel}>
+                      {t('documents.voucher.taxAmount')}
+                    </Text>
+                    <Text style={styles.subTotalValue}>
+                      {money(tax, currency)}
+                    </Text>
+                  </View>
+                </>
+              ) : null}
+              <View style={styles.totalRow}>
+                <Text style={styles.totalLabel}>
+                  {t('documents.voucher.total')}
+                </Text>
+                <Text style={[styles.totalValue, { color: type.color }]}>
+                  {money(amount, currency, { keepZero: true })} {currency}
+                </Text>
+              </View>
             </View>
-          </View>
-        ) : null}
-      </Card>
+          </Card>
+        </>
+      ) : null}
 
       {taxDetails.length ? (
         <>
@@ -344,6 +362,9 @@ const VoucherDetailScreen: React.FC<Props> = ({ navigation, route }) => {
           </Card>
         </>
       ) : null}
+
+      <AllocationList rows={v.allocations} currency={currency} />
+
       {canDelete ? (
         <Pressable
           onPress={() => confirmDelete(v, () => navigation.goBack())}
@@ -430,13 +451,6 @@ const styles = StyleSheet.create({
   },
   lineDesc: { fontSize: 13, color: colors.textSecondary, marginTop: 4 },
   lineMeta: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
-  /** Không có tiêu đề "Hạch toán" phía trên -> chừa khoảng cách với thẻ trước */
-  totalsOnly: { marginTop: spacing.xl },
-  noLines: {
-    padding: spacing.lg,
-    textAlign: 'center',
-    color: colors.textMuted,
-  },
   totals: { backgroundColor: colors.background, padding: spacing.md },
   subTotalRow: {
     flexDirection: 'row',
@@ -487,6 +501,12 @@ const styles = StyleSheet.create({
   },
   deletePressed: { backgroundColor: colors.dangerLight },
   deleteText: { color: colors.danger, fontSize: 15, fontWeight: '600' },
+  meta: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.textMuted,
+    fontVariant: ['tabular-nums'],
+  },
 });
 
 export default VoucherDetailScreen;

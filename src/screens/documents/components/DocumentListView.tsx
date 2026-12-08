@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  FlatList,
-  ListRenderItem,
   RefreshControl,
+  SectionList,
+  SectionListData,
   StyleSheet,
   Text,
   TextInput,
@@ -14,6 +14,8 @@ import { AppButton, EmptyState, TimeRangeSelect } from '@/components/common';
 import { colors, radius, spacing } from '@/theme';
 import { Inbox, Search } from '@/theme/icons';
 import type { TimeRangeKey } from '@/utils/timeRange';
+import { formatDate } from '@/utils/format';
+import { DateSection, groupByDate } from '@/utils/groupByDate';
 
 /** Debounce đơn giản cho ô tìm kiếm (không cần thư viện) */
 export const useDebounced = <T,>(value: T, ms = 400) => {
@@ -29,7 +31,9 @@ interface Props<T> {
   items: T[];
   total: number;
   keyExtractor: (item: T) => string;
-  renderItem: ListRenderItem<T>;
+  renderItem: (info: { item: T }) => React.ReactElement | null;
+  /** Ngày chứng từ của dòng: gom nhóm theo ngày, tiêu đề ngày dính trên đầu khi cuộn */
+  getDate: (item: T) => string | null | undefined;
   keyword: string;
   onKeywordChange: (v: string) => void;
   period: TimeRangeKey;
@@ -50,10 +54,21 @@ interface Props<T> {
 
 /**
  * Khung danh sách chứng từ dùng chung: ô tìm + combo thời gian + bộ lọc thêm
- * + FlatList tải thêm khi cuộn + trạng thái tải / lỗi / trống.
+ * + SectionList nhóm theo ngày (tiêu đề ngày sticky) tải thêm khi cuộn
+ * + trạng thái tải / lỗi / trống.
  */
 export function DocumentListView<T>(p: Props<T>) {
   const { t } = useTranslation();
+  const { items, getDate } = p;
+  const sections = useMemo(() => groupByDate(items, getDate), [items, getDate]);
+  const renderSectionHeader = useCallback(
+    ({ section }: { section: SectionListData<T, DateSection<T>> }) => (
+      <View style={styles.dateHeader}>
+        <Text style={styles.dateHeaderText}>{formatDate(section.key)}</Text>
+      </View>
+    ),
+    [],
+  );
 
   const renderEmpty = () => {
     if (p.isLoading) {
@@ -123,10 +138,12 @@ export function DocumentListView<T>(p: Props<T>) {
         ) : null}
       </View>
 
-      <FlatList
-        data={p.items}
+      <SectionList
+        sections={sections}
         keyExtractor={p.keyExtractor}
         renderItem={p.renderItem}
+        renderSectionHeader={renderSectionHeader}
+        stickySectionHeadersEnabled
         ListEmptyComponent={renderEmpty}
         contentContainerStyle={styles.list}
         onEndReached={() =>
@@ -194,6 +211,17 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: colors.textMuted,
     paddingHorizontal: spacing.lg,
+  },
+  dateHeader: {
+    backgroundColor: colors.background,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.xs + 2,
+    paddingLeft: spacing.xs,
+  },
+  dateHeaderText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.textSecondary,
   },
   list: {
     paddingHorizontal: spacing.lg,

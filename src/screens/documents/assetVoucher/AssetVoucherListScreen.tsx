@@ -1,5 +1,4 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import type { ListRenderItem } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { getDocumentType } from '@/constants/documentTypes';
 import type { DocumentScreenProps } from '@/navigation/types';
@@ -17,6 +16,8 @@ import {
 import { AssetVoucherItem } from './components/AssetVoucherItem';
 
 type Props = DocumentScreenProps<'AssetVoucherList'>;
+
+const voucherDate = (x: FixedAssetVoucher) => x.voucherDate;
 
 const voucherNo = (v: FixedAssetVoucher) => v.voucherNo;
 
@@ -64,22 +65,17 @@ const AssetVoucherListScreen: React.FC<Props> = ({ navigation, route }) => {
     [canDelete, confirmDelete, onPressItem, showMenu, t, type.titleKey],
   );
 
-  const renderItem: ListRenderItem<FixedAssetVoucher> = useCallback(
-    ({ item, index }) => (
+  const renderItem = useCallback(
+    ({ item }: { item: FixedAssetVoucher }) => (
       <AssetVoucherItem
         item={item}
         type={type}
-        showDateHeader={
-          index === 0 ||
-          items[index - 1]?.voucherDate?.slice(0, 10) !==
-            item.voucherDate?.slice(0, 10)
-        }
         onPress={onPressItem}
         onLongPress={onLongPressItem}
         deleting={deletingId === item.id}
       />
     ),
-    [deletingId, items, onLongPressItem, onPressItem, type],
+    [deletingId, onLongPressItem, onPressItem, type],
   );
 
   return (
@@ -88,6 +84,7 @@ const AssetVoucherListScreen: React.FC<Props> = ({ navigation, route }) => {
       total={query.data?.pages[0]?.total ?? 0}
       keyExtractor={i => i.id}
       renderItem={renderItem}
+      getDate={voucherDate}
       keyword={keyword}
       onKeywordChange={setKeyword}
       period={period}

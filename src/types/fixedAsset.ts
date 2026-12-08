@@ -5,6 +5,8 @@
  * Chỉ các trường app hiển thị. type: 1 tài sản cố định, 2 công cụ dụng cụ.
  */
 
+import type { DocumentReference } from './document';
+
 interface AssetLineBase {
   id: string;
   ord?: number;
@@ -78,6 +80,8 @@ export interface FixedAssetVoucher {
   revaluationDetails?: AssetRevaluationLine[];
   liquidationDetails?: AssetLiquidationLine[];
   inventoryDetails?: AssetInventoryLine[];
+  /** Chứng từ tham chiếu */
+  referenceIds?: DocumentReference[] | null;
 }
 
 /** 1 tài sản / công cụ trong sổ (web: IFixedAssetTools) */
@@ -112,6 +116,8 @@ export interface FixedAsset {
   note?: string | null;
   userNewCode?: string | null;
   dateNew?: string | null;
+  /** Chứng từ tham chiếu */
+  referenceIds?: DocumentReference[] | null;
 }
 
 export interface Page<T> {

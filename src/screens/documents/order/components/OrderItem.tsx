@@ -5,15 +5,12 @@ import type { DocumentTypeConfig } from '@/constants/documentTypes';
 import { useNumberFormat } from '@/hooks/useNumberFormat';
 import { colors, radius, spacing } from '@/theme';
 import type { Order } from '@/types/order';
-import { formatDate } from '@/utils/format';
 import { StatusBadge } from '../../components/StatusBadge';
 
 interface Props {
   item: Order;
   type: DocumentTypeConfig;
   baseCurrency: string;
-  /** Hiện tiêu đề ngày khi khác ngày của dòng trước */
-  showDateHeader: boolean;
   onPress: (item: Order) => void;
   /** Nhấn giữ -> menu thao tác (Xem / Xóa) */
   onLongPress?: (item: Order) => void;
@@ -26,15 +23,7 @@ interface Props {
  * và dòng tách Tiền hàng / Chiết khấu / Tiền thuế khi order có thuế hoặc chiết khấu.
  */
 export const OrderItem = memo<Props>(
-  ({
-    item,
-    type,
-    baseCurrency,
-    showDateHeader,
-    onPress,
-    onLongPress,
-    deleting,
-  }) => {
+  ({ item, type, baseCurrency, onPress, onLongPress, deleting }) => {
     const { t } = useTranslation();
     const { money } = useNumberFormat();
     const goods = item.totalGoodsAmount ?? 0;
@@ -46,9 +35,6 @@ export const OrderItem = memo<Props>(
 
     return (
       <View>
-        {showDateHeader ? (
-          <Text style={styles.dateHeader}>{formatDate(item.orderDate)}</Text>
-        ) : null}
         <Pressable
           onPress={() => onPress(item)}
           onLongPress={onLongPress ? () => onLongPress(item) : undefined}
@@ -124,14 +110,6 @@ export const OrderItem = memo<Props>(
 );
 
 const styles = StyleSheet.create({
-  dateHeader: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.textSecondary,
-    marginTop: spacing.md,
-    marginBottom: spacing.xs + 2,
-    marginLeft: spacing.xs,
-  },
   card: {
     flexDirection: 'row',
     gap: spacing.md,

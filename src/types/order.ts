@@ -1,5 +1,19 @@
 /** Bám theo web vaOnline2026: src/api/types/order.types.ts (chỉ các trường app hiển thị) */
 
+import type { DocumentReference } from './document';
+
+/** Chứng từ lấy Revenue làm giao dịch (web: LIST_VOUCHER_CODE_REVENUE) */
+export const LIST_VOUCHER_CODE_REVENUE = [
+  'PBG',
+  'DBH',
+  'HDB',
+  'PBH',
+  'PDV',
+  'PTL',
+  'GHB',
+  'PXK',
+];
+
 export interface OrderDetail {
   id: string;
   ord?: number;
@@ -14,6 +28,11 @@ export interface OrderDetail {
   priceLC?: number | null;
   amount?: number | null;
   amountLC?: number | null;
+  /** Giá bán / doanh thu — dùng thay price / amount với mã LIST_VOUCHER_CODE_REVENUE */
+  salePrice?: number | null;
+  salePriceLC?: number | null;
+  revenue?: number | null;
+  revenueLC?: number | null;
   discountPercent?: number | null;
   discountAmount?: number | null;
   lotCode?: string | null;
@@ -48,6 +67,8 @@ export interface Order {
   userNewCode?: string | null;
   dateNew?: string | null;
   details?: OrderDetail[];
+  /** Chứng từ tham chiếu */
+  referenceIds?: DocumentReference[] | null;
 }
 
 export interface OrderPage {

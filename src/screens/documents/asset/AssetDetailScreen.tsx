@@ -19,6 +19,7 @@ import { Trash2 } from '@/theme/icons';
 import type { FixedAsset } from '@/types/fixedAsset';
 import { formatDate } from '@/utils/format';
 import { useDocumentDelete } from '../components/documentActions';
+import { ReferenceDocuments } from '../components/ReferenceDocuments';
 
 type Props = DocumentScreenProps<'AssetDetail'>;
 
@@ -152,6 +153,8 @@ const AssetDetailScreen: React.FC<Props> = ({ navigation, route }) => {
         ) : null}
         <InfoRow label={f('description')} value={a.description} />
       </Card>
+
+      <ReferenceDocuments items={a.referenceIds} />
 
       <SectionHeader title={t('documents.asset.sections.value')} />
       <Card style={styles.info}>

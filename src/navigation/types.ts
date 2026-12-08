@@ -7,6 +7,9 @@ export type CategoryStackParamList = {
   AccountList: undefined;
   AccountDetail: { id: string; code?: string };
   AccountEdit: { id: string };
+  /** Danh mục dùng khung chung (chỉ xem + xóa), `category` = mã danh mục của web */
+  CategoryList: { category: string };
+  CategoryDetail: { category: string; id: string; title?: string };
 };
 
 /** Báo cáo dùng chung — gộp vào ParamList của stack phân hệ cần dùng */

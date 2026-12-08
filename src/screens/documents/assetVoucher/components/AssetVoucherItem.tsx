@@ -10,7 +10,6 @@ import { formatDate } from '@/utils/format';
 interface Props {
   item: FixedAssetVoucher;
   type: DocumentTypeConfig;
-  showDateHeader: boolean;
   onPress: (item: FixedAssetVoucher) => void;
   onLongPress?: (item: FixedAssetVoucher) => void;
   deleting?: boolean;
@@ -18,7 +17,7 @@ interface Props {
 
 /** 1 dòng chứng từ tài sản / công cụ: số CT, lý do, người giao / nhận, tổng tiền */
 export const AssetVoucherItem = memo<Props>(
-  ({ item, type, showDateHeader, onPress, onLongPress, deleting }) => {
+  ({ item, type, onPress, onLongPress, deleting }) => {
     const { t } = useTranslation();
     const { money } = useNumberFormat();
     const Icon = type.icon;
@@ -28,9 +27,6 @@ export const AssetVoucherItem = memo<Props>(
 
     return (
       <View>
-        {showDateHeader ? (
-          <Text style={styles.dateHeader}>{formatDate(item.voucherDate)}</Text>
-        ) : null}
         <Pressable
           onPress={() => onPress(item)}
           onLongPress={onLongPress ? () => onLongPress(item) : undefined}
@@ -78,14 +74,6 @@ export const AssetVoucherItem = memo<Props>(
 );
 
 const styles = StyleSheet.create({
-  dateHeader: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.textSecondary,
-    marginTop: spacing.md,
-    marginBottom: spacing.xs + 2,
-    marginLeft: spacing.xs,
-  },
   card: {
     flexDirection: 'row',
     gap: spacing.md,

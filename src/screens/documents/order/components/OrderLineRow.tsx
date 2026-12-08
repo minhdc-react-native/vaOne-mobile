@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useNumberFormat } from '@/hooks/useNumberFormat';
 import { colors, radius, spacing } from '@/theme';
 import type { OrderDetail } from '@/types/order';
+import { orderLineValues } from '../orderLineUtils';
 
 interface Props {
   line: OrderDetail;
@@ -11,6 +12,8 @@ interface Props {
   index: number;
   currency: string;
   priceType: 'price' | 'foreignPrice';
+  /** Mã thuộc LIST_VOUCHER_CODE_REVENUE: hiện giá bán / doanh thu thay giá / thành tiền */
+  revenue: boolean;
   first: boolean;
   last: boolean;
 }
@@ -20,9 +23,10 @@ interface Props {
  * không vẽ lại các dòng không đổi khi cuộn / lọc (order có thể ~1000 dòng).
  */
 export const OrderLineRow = memo<Props>(
-  ({ line: d, index, currency, priceType, first, last }) => {
+  ({ line: d, index, currency, priceType, revenue, first, last }) => {
     const { t } = useTranslation();
     const { fmt, money } = useNumberFormat();
+    const { price, amount } = orderLineValues(d, revenue);
 
     const warehouse = [
       d.warehouseCode
@@ -58,7 +62,7 @@ export const OrderLineRow = memo<Props>(
             {d.productCode || t('documents.order.unknownProduct')}
           </Text>
           <Text style={styles.amount}>
-            {money(d.amount, currency, { keepZero: true })}
+            {money(amount, currency, { keepZero: true })}
           </Text>
         </View>
         <View style={styles.body}>
@@ -69,7 +73,7 @@ export const OrderLineRow = memo<Props>(
             {fmt(d.quantity, 'quantity', { keepZero: true })}
             {d.unitCode ? ` ${d.unitCode}` : ''}
             {'  ×  '}
-            {fmt(d.price, priceType, { keepZero: true })}
+            {fmt(price, priceType, { keepZero: true })}
           </Text>
           {meta.length ? (
             <Text style={styles.meta} numberOfLines={2}>

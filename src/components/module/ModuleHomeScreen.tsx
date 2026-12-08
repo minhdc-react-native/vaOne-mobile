@@ -18,7 +18,7 @@ import {
   documentViewPermission,
 } from '@/constants/documentTypes';
 import { usePermissions } from '@/permissions/usePermissions';
-import { CATEGORY_ROUTES } from '@/screens/categories';
+import { openCategory as openCategoryScreen } from '@/screens/categories';
 import { REPORT_ROUTES } from '@/screens/reports';
 import { useDocumentCounts } from '@/services/documentCounts';
 import { useAuthStore } from '@/store/authStore';
@@ -133,10 +133,11 @@ export const ModuleHomeScreen: React.FC<{ config: ModuleHomeConfig }> = ({
     return route ? navigation.navigate(route) : comingSoon(titleKey);
   };
 
-  const openCategory = (id: string, titleKey: string) => {
-    const route = CATEGORY_ROUTES[id];
-    return route ? navigation.navigate(route) : comingSoon(titleKey);
-  };
+  const openCategory = (id: string, titleKey: string) =>
+    openCategoryScreen(
+      navigation as unknown as NavigationProp<ParamListBase>,
+      id,
+    ) || comingSoon(titleKey);
 
   return (
     <ScrollView

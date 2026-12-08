@@ -3,7 +3,6 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { colors, radius, spacing } from '@/theme';
 import type { Voucher } from '@/types/voucher';
-import { formatDate } from '@/utils/format';
 import { useNumberFormat } from '@/hooks/useNumberFormat';
 import { directionSign, DocumentTypeConfig } from '@/constants/documentTypes';
 import { StatusBadge } from '../../components/StatusBadge';
@@ -12,8 +11,6 @@ interface Props {
   item: Voucher;
   type: DocumentTypeConfig;
   baseCurrency: string;
-  /** Hiện tiêu đề ngày khi khác ngày của dòng trước */
-  showDateHeader: boolean;
   onPress: (item: Voucher) => void;
   /** Nhấn giữ -> menu thao tác (Xem / Xóa) */
   onLongPress?: (item: Voucher) => void;
@@ -26,15 +23,7 @@ interface Props {
  * và dòng tách Tiền trước thuế / Tiền thuế khi chứng từ có thuế.
  */
 export const VoucherItem = memo<Props>(
-  ({
-    item,
-    type,
-    baseCurrency,
-    showDateHeader,
-    onPress,
-    onLongPress,
-    deleting,
-  }) => {
+  ({ item, type, baseCurrency, onPress, onLongPress, deleting }) => {
     const { t } = useTranslation();
     const { money } = useNumberFormat();
     const Icon = type.icon;
@@ -46,9 +35,6 @@ export const VoucherItem = memo<Props>(
 
     return (
       <View>
-        {showDateHeader ? (
-          <Text style={styles.dateHeader}>{formatDate(item.voucherDate)}</Text>
-        ) : null}
         <Pressable
           onPress={() => onPress(item)}
           onLongPress={onLongPress ? () => onLongPress(item) : undefined}
@@ -115,14 +101,6 @@ export const VoucherItem = memo<Props>(
 );
 
 const styles = StyleSheet.create({
-  dateHeader: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.textSecondary,
-    marginTop: spacing.md,
-    marginBottom: spacing.xs + 2,
-    marginLeft: spacing.xs,
-  },
   card: {
     flexDirection: 'row',
     gap: spacing.md,

@@ -20,7 +20,8 @@
     "switchOrgUnit": "Switch business unit",
     "close": "Close",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "imageCounter": "{{index}}/{{total}}"
   },
   "splash": {
     "step1": "Initializing application...",
@@ -367,6 +368,21 @@
       "invoiceNumber": "No. {{no}}",
       "contact": "Contact"
     },
+    "reference": {
+      "title": "References ({{count}})"
+    },
+    "allocation": {
+      "title": "Linked documents ({{count}})",
+      "payment": "Payment",
+      "amount": "Amount",
+      "remaining": "Remaining",
+      "discount": "Discount",
+      "exchangeDiff": "Exchange difference",
+      "offsetting": "Offset by",
+      "dueDate": "Due {{date}}",
+      "account": "Acc. {{code}}",
+      "totalPayment": "Total payment"
+    },
     "actions": {
       "view": "View details"
     },
@@ -582,5 +598,127 @@
     "searchPlaceholder": "Search code or name...",
     "done": "Done ({{count}})",
     "clear": "Clear"
+  },
+  "categories": {
+    "titles": {
+      "account": "Chart of accounts",
+      "bank": "Banks",
+      "bankAccount": "Bank accounts",
+      "currency": "Currencies",
+      "cashFlowItem": "Cash flow items",
+      "defaultAccount": "Default accounts",
+      "partner1": "Customers",
+      "partner2": "Suppliers",
+      "product": "Products",
+      "productGroup": "Product groups",
+      "unitOfMeasure": "Units of measure",
+      "warehouse": "Warehouses",
+      "lotBatch": "Lot batches",
+      "origin": "Origins",
+      "expense": "Expense items",
+      "department": "Departments",
+      "fixedAssetGroup": "Fixed asset/tool groups"
+    },
+    "searchPlaceholder": "Search by code or name...",
+    "total": "{{count}} records",
+    "status": {
+      "all": "All",
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "empty": "No data",
+    "emptyDesc": "No records match the filter.",
+    "longPressHint": "Long-press a row to delete it.",
+    "childCount": "{{count}} children",
+    "sections": {
+      "info": "General information",
+      "audit": "History",
+      "images": "Images"
+    },
+    "actions": {
+      "delete": "Delete"
+    },
+    "delete": {
+      "title": "Delete record",
+      "confirm": "Are you sure you want to delete '{{label}}' from {{category}}? This cannot be undone.",
+      "failed": "Could not delete",
+      "hasChildren": "This record has child items. Delete the child items first."
+    },
+    "deniedView": "You do not have permission to view this category. Contact your administrator.",
+    "fields": {
+      "code": "Code",
+      "name": "Name",
+      "parent": "Parent",
+      "note": "Note",
+      "description": "Description",
+      "address": "Address",
+      "bankShortName": "Short name",
+      "bankFullName": "Full name",
+      "swiftCode": "SWIFT code",
+      "binCode": "BIN code",
+      "bankCode": "Bank code",
+      "bankName": "Bank name",
+      "accountNumber": "Account number",
+      "accountHolder": "Account holder",
+      "isDefaultAccount": "Default account",
+      "method": "Conversion method",
+      "exchangeRate": "Exchange rate",
+      "isBase": "Accounting currency",
+      "isRecurring": "Recurring",
+      "isSystem": "System",
+      "voucherTypeCode": "Voucher type",
+      "taxCode": "Tax code",
+      "phone": "Phone",
+      "email": "Email",
+      "contactName": "Contact person",
+      "legalRep": "Legal representative",
+      "productType": "Type",
+      "productGroupCode": "Product group",
+      "unitCode": "Unit",
+      "purchasePrice": "Purchase price",
+      "salePrice": "Sale price",
+      "minStock": "Min stock",
+      "maxStock": "Max stock",
+      "isLotTracking": "Lot tracking",
+      "isOrigin": "Origin tracking",
+      "invAccountCode": "Inventory account",
+      "cogsAccountCode": "Cost account",
+      "revenueAccountCode": "Revenue account",
+      "discountAccountCode": "Discount account",
+      "rebateAccountCode": "Rebate account",
+      "returnAccountCode": "Sales return account",
+      "importTaxPercent": "Import tax (%)",
+      "exportTaxPercent": "Export tax (%)",
+      "mfgCode": "Manufacturer code",
+      "warehouseAccount": "Inventory account",
+      "productCode": "Product code",
+      "productName": "Product name",
+      "manufactureDate": "Manufacture date",
+      "expiryDate": "Expiry date",
+      "classification": "Classification",
+      "originalCostAccountCode": "Cost account",
+      "depreciationAccountCode": "Depreciation account",
+      "userNewCode": "Created by",
+      "dateNew": "Created on",
+      "userEditCode": "Modified by",
+      "dateEdit": "Modified on"
+    },
+    "enums": {
+      "productType": {
+        "1": "Goods",
+        "2": "Service",
+        "3": "Material",
+        "4": "Finished goods",
+        "5": "Tools"
+      },
+      "assetGroupType": {
+        "1": "Fixed asset",
+        "2": "Tools"
+      },
+      "currencyMethod": {
+        "1": "Multiply (×)",
+        "2": "Divide (÷)"
+      }
+    }
   }
 }

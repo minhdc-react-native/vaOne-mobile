@@ -13,6 +13,7 @@ export { default as Wallet } from 'lucide-react-native/icons/wallet';
 export { default as ShoppingCart } from 'lucide-react-native/icons/shopping-cart';
 export { default as HandCoins } from 'lucide-react-native/icons/hand-coins';
 export { default as FileText } from 'lucide-react-native/icons/file-text';
+export { default as Link2 } from 'lucide-react-native/icons/link-2';
 export { default as Package } from 'lucide-react-native/icons/package';
 export { default as Wrench } from 'lucide-react-native/icons/wrench';
 export { default as Calculator } from 'lucide-react-native/icons/calculator';
@@ -92,3 +93,7 @@ export { default as SquareMinus } from 'lucide-react-native/icons/square-minus';
 export { default as Hammer } from 'lucide-react-native/icons/hammer';
 export { default as FileChartColumn } from 'lucide-react-native/icons/file-chart-column';
 export { default as TrendingDown } from 'lucide-react-native/icons/trending-down';
+
+// Hình ảnh (danh mục hàng hóa, logo ngân hàng)
+export { default as ImageIcon } from 'lucide-react-native/icons/image';
+export { default as ImageOff } from 'lucide-react-native/icons/image-off';

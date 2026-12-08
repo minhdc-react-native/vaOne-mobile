@@ -53,6 +53,25 @@ export const PERMISSIONS = {
     department: 'VaOneApi.Departments.View',
     fixedAssetGroup: 'VaOneApi.FixedAssetGroups.View',
   } as Record<string, PermissionKey>,
+  /** Quyền xóa bản ghi danh mục (cùng nhóm với `Categories`, đuôi `.Delete`) */
+  CategoryDelete: {
+    bank: 'VaOneApi.Banks.Delete',
+    bankAccount: 'VaOneApi.BankAccounts.Delete',
+    currency: 'VaOneApi.Currencies.Delete',
+    cashFlowItem: 'VaOneApi.CashFlowItems.Delete',
+    defaultAccount: 'VaOneApi.DefaultAccounts.Delete',
+    partner1: 'VaOneApi.Partners.Delete',
+    partner2: 'VaOneApi.Partners.Delete',
+    product: 'VaOneApi.Products.Delete',
+    unitOfMeasure: 'VaOneApi.UnitsOfMeasure.Delete',
+    warehouse: 'VaOneApi.Warehouses.Delete',
+    expense: 'VaOneApi.Expenses.Delete',
+    origin: 'VaOneApi.Origins.Delete',
+    lotBatch: 'VaOneApi.LotBatches.Delete',
+    productGroup: 'VaOneApi.ProductGroups.Delete',
+    department: 'VaOneApi.Departments.Delete',
+    fixedAssetGroup: 'VaOneApi.FixedAssetGroups.Delete',
+  } as Record<string, PermissionKey>,
 } as const;
 
 /**

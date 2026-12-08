@@ -23,6 +23,7 @@ import { useVoucherCounts } from '@/services/voucherService';
 import { useAuthStore } from '@/store/authStore';
 import { colors, radius, spacing } from '@/theme';
 import type { CashBankScreenProps } from '@/navigation/types';
+import type { NavigationProp, ParamListBase } from '@react-navigation/native';
 import {
   CATEGORIES,
   REPORTS,
@@ -34,7 +35,7 @@ import {
   voucherViewPermission,
 } from './cashBankConfig';
 import { Card, FlowTile, LinkRow, SectionHeader } from '@/components/common';
-import { CATEGORY_ROUTES } from '@/screens/categories';
+import { openCategory as openCategoryScreen } from '@/screens/categories';
 import { REPORT_ROUTES } from '@/screens/reports';
 
 type Props = CashBankScreenProps<'CashBankHome'>;
@@ -87,10 +88,11 @@ export const CashBankScreen: React.FC<Props> = ({ navigation }) => {
   };
 
   /** Danh mục đã có trên mobile -> màn hình tương ứng */
-  const openCategory = (id: string, titleKey: string) => {
-    const route = CATEGORY_ROUTES[id];
-    return route ? navigation.navigate(route) : comingSoon(titleKey);
-  };
+  const openCategory = (id: string, titleKey: string) =>
+    openCategoryScreen(
+      navigation as unknown as NavigationProp<ParamListBase>,
+      id,
+    ) || comingSoon(titleKey);
 
   /** Nghiệp vụ chưa làm trên mobile */
   const comingSoon = (titleKey: string) =>

@@ -26,6 +26,7 @@ import { formatDate } from '@/utils/format';
 import { useDocumentDelete } from '../components/documentActions';
 import { assetVoucherLines, AssetVoucherLine } from './assetVoucherLines';
 import { AssetVoucherLineRow } from './components/AssetVoucherLineRow';
+import { ReferenceDocuments } from '../components/ReferenceDocuments';
 
 type Props = DocumentScreenProps<'AssetVoucherDetail'>;
 
@@ -157,6 +158,8 @@ const AssetVoucherDetailScreen: React.FC<Props> = ({ navigation, route }) => {
           }
         />
       </Card>
+
+      <ReferenceDocuments items={v.referenceIds} />
 
       <SectionHeader
         title={t('documents.asset.lines', { count: lines.length })}

@@ -31,7 +31,9 @@ import type { OrderDetail } from '@/types/order';
 import { removeDiacritics } from '@/utils/accountTree';
 import { formatDate } from '@/utils/format';
 import { StatusBadge } from '../components/StatusBadge';
+import { ReferenceDocuments } from '../components/ReferenceDocuments';
 import { OrderLineRow } from './components/OrderLineRow';
+import { isRevenueVoucher } from './orderLineUtils';
 import { useOrderDelete } from './hooks/useOrderDelete';
 
 type Props = DocumentScreenProps<'OrderDetail'>;
@@ -126,6 +128,8 @@ const OrderDetailScreen: React.FC<Props> = ({ navigation, route }) => {
   const currency = o?.currencyCode || baseCurrency;
   const priceType = currency !== baseCurrency ? 'foreignPrice' : 'price';
 
+  const revenue = isRevenueVoucher(code);
+
   const renderItem: ListRenderItem<Line> = useCallback(
     ({ item, index }) => (
       <OrderLineRow
@@ -133,11 +137,12 @@ const OrderDetailScreen: React.FC<Props> = ({ navigation, route }) => {
         index={item.no}
         currency={currency}
         priceType={priceType}
+        revenue={revenue}
         first={index === 0}
         last={index === filtered.length - 1}
       />
     ),
-    [currency, priceType, filtered.length],
+    [currency, priceType, revenue, filtered.length],
   );
 
   const onScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -242,6 +247,8 @@ const OrderDetailScreen: React.FC<Props> = ({ navigation, route }) => {
           }
         />
       </Card>
+
+      <ReferenceDocuments items={o.referenceIds} />
 
       <SectionHeader
         title={t('documents.order.details', { count: lines.length })}

@@ -20,7 +20,8 @@
     "switchOrgUnit": "Đổi đơn vị làm việc",
     "close": "Đóng",
     "yes": "Có",
-    "no": "Không"
+    "no": "Không",
+    "imageCounter": "{{index}}/{{total}}"
   },
   "splash": {
     "step1": "Đang khởi tạo ứng dụng...",
@@ -350,7 +351,7 @@
       "bankAccount": "TK ngân hàng",
       "invoiceNo": "Số hóa đơn",
       "attached": "Kèm theo",
-      "defaultAccount": "TK ngầm định",
+      "defaultAccount": "Mã nghiệp vụ",
       "createdBy": "Người tạo",
       "entries": "Hạch toán ({{count}})",
       "noEntries": "Chưa có dòng hạch toán",
@@ -366,6 +367,21 @@
       "invoice": "Hóa đơn",
       "invoiceNumber": "Số {{no}}",
       "contact": "Người liên hệ"
+    },
+    "reference": {
+      "title": "Tham chiếu ({{count}})"
+    },
+    "allocation": {
+      "title": "Chứng từ liên kết ({{count}})",
+      "payment": "Thanh toán",
+      "amount": "Giá trị",
+      "remaining": "Còn lại",
+      "discount": "Chiết khấu",
+      "exchangeDiff": "Chênh lệch tỷ giá",
+      "offsetting": "Đối trừ",
+      "dueDate": "Hạn {{date}}",
+      "account": "TK {{code}}",
+      "totalPayment": "Tổng thanh toán"
     },
     "actions": {
       "view": "Xem chi tiết"
@@ -582,5 +598,127 @@
     "searchPlaceholder": "Tìm mã hoặc tên...",
     "done": "Xong ({{count}})",
     "clear": "Bỏ chọn"
+  },
+  "categories": {
+    "titles": {
+      "account": "Hệ thống tài khoản",
+      "bank": "Danh sách ngân hàng",
+      "bankAccount": "Tài khoản ngân hàng",
+      "currency": "Tiền tệ",
+      "cashFlowItem": "Mục Thu/Chi",
+      "defaultAccount": "Tài khoản ngầm định",
+      "partner1": "Khách hàng",
+      "partner2": "Nhà cung cấp",
+      "product": "Hàng hóa - vật tư",
+      "productGroup": "Nhóm hàng hóa, vật tư",
+      "unitOfMeasure": "Đơn vị tính",
+      "warehouse": "Danh mục kho",
+      "lotBatch": "Danh mục lô",
+      "origin": "Nguồn",
+      "expense": "Khoản mục phí",
+      "department": "Phòng ban / Bộ phận",
+      "fixedAssetGroup": "Loại tài sản/công cụ"
+    },
+    "searchPlaceholder": "Tìm theo mã hoặc tên...",
+    "total": "{{count}} bản ghi",
+    "status": {
+      "all": "Tất cả",
+      "active": "Đang sử dụng",
+      "inactive": "Ngừng sử dụng"
+    },
+    "empty": "Không có dữ liệu",
+    "emptyDesc": "Không có bản ghi nào phù hợp với bộ lọc.",
+    "longPressHint": "Nhấn giữ một dòng để xóa.",
+    "childCount": "{{count}} mục con",
+    "sections": {
+      "info": "Thông tin chung",
+      "audit": "Lịch sử",
+      "images": "Hình ảnh"
+    },
+    "actions": {
+      "delete": "Xóa"
+    },
+    "delete": {
+      "title": "Xóa bản ghi",
+      "confirm": "Bạn có chắc chắn muốn xóa '{{label}}' khỏi {{category}} không? Thao tác này không thể hoàn tác.",
+      "failed": "Không xóa được",
+      "hasChildren": "Bản ghi đang có mục con, cần xóa các mục con trước."
+    },
+    "deniedView": "Bạn không có quyền xem danh mục này. Liên hệ quản trị viên để được cấp quyền.",
+    "fields": {
+      "code": "Mã",
+      "name": "Tên",
+      "parent": "Thuộc",
+      "note": "Ghi chú",
+      "description": "Diễn giải",
+      "address": "Địa chỉ",
+      "bankShortName": "Tên viết tắt",
+      "bankFullName": "Tên đầy đủ",
+      "swiftCode": "Mã SWIFT",
+      "binCode": "Mã BIN",
+      "bankCode": "Mã ngân hàng",
+      "bankName": "Tên ngân hàng",
+      "accountNumber": "Số tài khoản",
+      "accountHolder": "Chủ tài khoản",
+      "isDefaultAccount": "Tài khoản mặc định",
+      "method": "Phép tính quy đổi",
+      "exchangeRate": "Tỷ giá",
+      "isBase": "Tiền hạch toán",
+      "isRecurring": "Thường xuyên",
+      "isSystem": "Hệ thống",
+      "voucherTypeCode": "Mã CT",
+      "taxCode": "MS thuế",
+      "phone": "Điện thoại",
+      "email": "Email",
+      "contactName": "Người liên hệ",
+      "legalRep": "Đại diện pháp luật",
+      "productType": "Tính chất",
+      "productGroupCode": "Nhóm hàng",
+      "unitCode": "Đơn vị tính",
+      "purchasePrice": "Đơn giá mua",
+      "salePrice": "Đơn giá bán",
+      "minStock": "Tồn tối thiểu",
+      "maxStock": "Tồn tối đa",
+      "isLotTracking": "Theo lô",
+      "isOrigin": "Theo nguồn",
+      "invAccountCode": "TK kho",
+      "cogsAccountCode": "TK chi phí",
+      "revenueAccountCode": "TK doanh thu",
+      "discountAccountCode": "TK giảm giá",
+      "rebateAccountCode": "TK chiết khấu",
+      "returnAccountCode": "TK hàng bán trả lại",
+      "importTaxPercent": "Thuế NK (%)",
+      "exportTaxPercent": "Thuế XK (%)",
+      "mfgCode": "Mã sản xuất",
+      "warehouseAccount": "TK kho",
+      "productCode": "Mã hàng",
+      "productName": "Tên hàng",
+      "manufactureDate": "Ngày sản xuất",
+      "expiryDate": "Hạn sử dụng",
+      "classification": "Phân loại",
+      "originalCostAccountCode": "TK giá trị",
+      "depreciationAccountCode": "TK phân bổ",
+      "userNewCode": "Người tạo",
+      "dateNew": "Ngày tạo",
+      "userEditCode": "Người sửa",
+      "dateEdit": "Ngày sửa"
+    },
+    "enums": {
+      "productType": {
+        "1": "Hàng hóa",
+        "2": "Dịch vụ",
+        "3": "Vật tư",
+        "4": "Thành phẩm",
+        "5": "Công cụ, dụng cụ"
+      },
+      "assetGroupType": {
+        "1": "Tài sản",
+        "2": "Công cụ, dụng cụ"
+      },
+      "currencyMethod": {
+        "1": "Nhân (×)",
+        "2": "Chia (÷)"
+      }
+    }
   }
 }
