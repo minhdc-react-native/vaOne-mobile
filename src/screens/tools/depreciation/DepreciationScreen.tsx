@@ -1,3 +1,4 @@
+import { useSelectedYear } from '@/store/periodStore';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TimeRangeSelect } from '@/components/common';
@@ -21,6 +22,7 @@ const DepreciationScreen: React.FC<Props> = ({ route }) => {
   const { type } = route.params;
   const key = type === 2 ? 'allocation' : 'depreciation';
   const [time, setTime] = useState<TimeRangeKey>('this_month');
+  const year = useSelectedYear();
   const mutation = useDepreciationCalculate();
   const submit = useToolSubmit(
     mutation,
@@ -36,7 +38,7 @@ const DepreciationScreen: React.FC<Props> = ({ route }) => {
       intro={t(`tools.${key}.intro`)}
       busy={mutation.isPending}
       onSubmit={() => {
-        const body = buildDepreciationBody(type, time);
+        const body = buildDepreciationBody(type, time, new Date(), year);
         submit(
           body,
           t(`tools.${key}.confirm`, {

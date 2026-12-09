@@ -4,6 +4,8 @@ import { getTimeRange, TimeRangeKey } from '@/utils/timeRange';
 export interface DocumentQuery {
   voucherCode: string;
   period: TimeRangeKey;
+  /** Năm của kỳ (mặc định năm hiện tại ở màn gọi) */
+  year: number;
   status?: 0 | 1;
   quickSearch?: string;
 }
@@ -14,7 +16,7 @@ export interface DocumentQuery {
  * `dateColumn`: 'voucherDate' (voucher) hoặc 'orderDate' (order).
  */
 export const buildDocumentFilters = (
-  { voucherCode, period, status }: DocumentQuery,
+  { voucherCode, period, year, status }: DocumentQuery,
   dateColumn: 'voucherDate' | 'orderDate',
 ): FilterCondition[] => {
   const filters: FilterCondition[] = [
@@ -27,7 +29,7 @@ export const buildDocumentFilters = (
       hidden: true,
     },
   ];
-  const range = getTimeRange(period);
+  const range = getTimeRange(period, new Date(), year);
   if (range) {
     filters.push(
       {

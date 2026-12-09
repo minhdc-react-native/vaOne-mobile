@@ -1,14 +1,13 @@
 import {
-  BookOpenText,
   ClipboardCheck,
   Coins,
   FolderOpen,
   IconType,
-  Landmark,
   Scale,
 } from '@/theme/icons';
 import { colors } from '@/theme';
 import { PERMISSIONS } from '@/permissions/rules';
+import { moduleReports } from '@/screens/reports';
 import {
   DOCUMENT_TYPES,
   DocumentTypeConfig,
@@ -83,20 +82,8 @@ export interface LinkItem {
   icon: IconType;
 }
 
-export const REPORTS: LinkItem[] = [
-  'cash-book-report',
-  'cash-book-detail-report',
-  'bank-deposit-book-report',
-  'receipt-journal-report',
-  'payment-journal-report',
-  'debt-balance-report',
-  'account-legal-detail-report',
-  'trial-balance-report',
-].map(id => ({
-  id,
-  titleKey: `reports.titles.${id}`,
-  icon: id === 'bank-deposit-book-report' ? Landmark : BookOpenText,
-}));
+/** Báo cáo của phân hệ (xếp theo nội dung: screens/reports/moduleReports.ts) */
+export const REPORTS = moduleReports('cashBank');
 
 export const CATEGORIES: LinkItem[] = [
   'account',

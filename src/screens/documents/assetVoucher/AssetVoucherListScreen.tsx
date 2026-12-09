@@ -1,5 +1,6 @@
+import { useSelectedYear } from '@/store/periodStore';
 import React, { useCallback, useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSwipeActions } from '@/components/common';
 import { getDocumentType } from '@/constants/documentTypes';
 import type { DocumentScreenProps } from '@/navigation/types';
 import {
@@ -9,10 +10,7 @@ import {
 import type { FixedAssetVoucher } from '@/types/fixedAsset';
 import type { TimeRangeKey } from '@/utils/timeRange';
 import { DocumentListView, useDebounced } from '../components/DocumentListView';
-import {
-  useDocumentDelete,
-  useDocumentMenu,
-} from '../components/documentActions';
+import { useDocumentDelete } from '../components/documentActions';
 import { AssetVoucherItem } from './components/AssetVoucherItem';
 
 type Props = DocumentScreenProps<'AssetVoucherList'>;
@@ -23,15 +21,16 @@ const voucherNo = (v: FixedAssetVoucher) => v.voucherNo;
 
 /** Danh sách chứng từ tài sản / công cụ (Điều chuyển, Đánh giá lại, Ghi giảm, Kiểm kê) — web: fixedAssetVoucherPage */
 const AssetVoucherListScreen: React.FC<Props> = ({ navigation, route }) => {
-  const { t } = useTranslation();
   const type = getDocumentType(route.params.code)!;
   const [keyword, setKeyword] = useState('');
   const [period, setPeriod] = useState<TimeRangeKey>('all');
+  const year = useSelectedYear();
   const quickSearch = useDebounced(keyword.trim());
 
   const query = useAssetVoucherList({
     voucherCode: type.code,
     period,
+    year,
     quickSearch,
   });
   const items = useMemo(
@@ -44,7 +43,6 @@ const AssetVoucherListScreen: React.FC<Props> = ({ navigation, route }) => {
     useDeleteAssetVoucher(),
     voucherNo,
   );
-  const showMenu = useDocumentMenu();
 
   const onPressItem = useCallback(
     (item: FixedAssetVoucher) =>
@@ -54,16 +52,11 @@ const AssetVoucherListScreen: React.FC<Props> = ({ navigation, route }) => {
       }),
     [navigation, type.code],
   );
-  const onLongPressItem = useCallback(
-    (item: FixedAssetVoucher) =>
-      showMenu(
-        `${t(type.titleKey)} ${item.voucherNo}`,
-        canDelete,
-        () => onPressItem(item),
-        () => confirmDelete(item),
-      ),
-    [canDelete, confirmDelete, onPressItem, showMenu, t, type.titleKey],
-  );
+  /** Vuốt dòng sang trái: Xem / Xóa (Xóa chỉ có khi được cấp quyền Delete) */
+  const actions = useSwipeActions({
+    view: onPressItem,
+    remove: canDelete ? confirmDelete : undefined,
+  });
 
   const renderItem = useCallback(
     ({ item }: { item: FixedAssetVoucher }) => (
@@ -71,11 +64,11 @@ const AssetVoucherListScreen: React.FC<Props> = ({ navigation, route }) => {
         item={item}
         type={type}
         onPress={onPressItem}
-        onLongPress={onLongPressItem}
+        actions={actions}
         deleting={deletingId === item.id}
       />
     ),
-    [deletingId, onLongPressItem, onPressItem, type],
+    [deletingId, actions, onPressItem, type],
   );
 
   return (
@@ -89,7 +82,7 @@ const AssetVoucherListScreen: React.FC<Props> = ({ navigation, route }) => {
       onKeywordChange={setKeyword}
       period={period}
       onPeriodChange={setPeriod}
-      longPressHint={canDelete}
+      swipeHint
       isLoading={query.isLoading}
       isError={query.isError}
       error={query.error}

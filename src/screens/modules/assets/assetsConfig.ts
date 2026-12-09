@@ -1,6 +1,7 @@
-import { BookOpenText, Calculator, FolderOpen } from '@/theme/icons';
+import { Calculator, FolderOpen } from '@/theme/icons';
 import { colors } from '@/theme';
 import { PERMISSIONS } from '@/permissions/rules';
+import { moduleReports } from '@/screens/reports';
 import type { FlowNode } from '@/components/module/flowTypes';
 import type {
   ModuleHomeConfig,
@@ -56,12 +57,6 @@ export const TOOLS_FLOW: FlowNode[] = [
   { id: 't-node7', kind: 'document', code: 'PCC' },
 ];
 
-/** Báo cáo (2 tab giống nhau trên web) */
-const REPORTS: ModuleLink[] = [
-  'account-legal-detail-report',
-  'trial-balance-report',
-].map(id => ({ id, titleKey: `reports.titles.${id}`, icon: BookOpenText }));
-
 const category = (id: string): ModuleLink => ({
   id,
   titleKey: `assets.categories.${id}`,
@@ -76,14 +71,14 @@ export const ASSETS_HOME: ModuleHomeConfig = {
       key: 'assets',
       titleKey: 'assets.tabs.assets',
       flow: ASSETS_FLOW,
-      reports: REPORTS,
+      reports: moduleReports('assets'),
       categories: ['department', 'fixedAssetGroup', 'account'].map(category),
     },
     {
       key: 'tools',
       titleKey: 'assets.tabs.tools',
       flow: TOOLS_FLOW,
-      reports: REPORTS,
+      reports: moduleReports('tools'),
       categories: ['account'].map(category),
     },
   ],

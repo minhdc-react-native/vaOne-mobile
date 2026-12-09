@@ -10,7 +10,12 @@ import {
   View,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { AppButton, EmptyState, TimeRangeSelect } from '@/components/common';
+import {
+  AppButton,
+  closeOpenSwipeRow,
+  EmptyState,
+  TimeRangeSelect,
+} from '@/components/common';
 import { colors, radius, spacing } from '@/theme';
 import { Inbox, Search } from '@/theme/icons';
 import type { TimeRangeKey } from '@/utils/timeRange';
@@ -40,8 +45,8 @@ interface Props<T> {
   onPeriodChange: (v: TimeRangeKey) => void;
   /** Bộ lọc thêm (VD: trạng thái ghi sổ) hiển thị cạnh tổng số */
   extraFilters?: React.ReactNode;
-  /** Hiện gợi ý "nhấn giữ để xem thao tác" */
-  longPressHint?: boolean;
+  /** Hiện gợi ý "vuốt sang trái để xem thao tác" */
+  swipeHint?: boolean;
   isLoading: boolean;
   isError: boolean;
   error: unknown;
@@ -126,6 +131,9 @@ export function DocumentListView<T>(p: Props<T>) {
         />
         <View style={styles.row}>
           {p.extraFilters}
+          {!p.extraFilters && p.swipeHint ? (
+            <Text style={styles.hint}>{t('documents.list.swipeHint')}</Text>
+          ) : null}
           <View style={styles.flex} />
           {!p.isLoading && !p.isError ? (
             <Text style={styles.total}>
@@ -133,8 +141,8 @@ export function DocumentListView<T>(p: Props<T>) {
             </Text>
           ) : null}
         </View>
-        {p.longPressHint ? (
-          <Text style={styles.hint}>{t('documents.list.longPressHint')}</Text>
+        {p.extraFilters && p.swipeHint ? (
+          <Text style={styles.hint}>{t('documents.list.swipeHint')}</Text>
         ) : null}
       </View>
 
@@ -164,6 +172,7 @@ export function DocumentListView<T>(p: Props<T>) {
           />
         }
         keyboardDismissMode="on-drag"
+        onScrollBeginDrag={closeOpenSwipeRow}
         initialNumToRender={10}
         windowSize={9}
         removeClippedSubviews

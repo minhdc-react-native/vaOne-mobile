@@ -11,13 +11,23 @@ module.exports = {
             message:
               "Import icon qua '@/theme/icons' (import cả gói sẽ thêm ~1,8 MB vào bundle).",
           },
+          {
+            name: 'react-native',
+            importNames: ['Alert'],
+            message:
+              "Dùng appAlert từ '@/components/common/appAlert' (hộp thoại của app, có trạng thái + chờ async).",
+          },
         ],
       },
     ],
   },
   overrides: [
     {
-      files: ['src/theme/icons.ts'],
+      files: [
+        'src/theme/icons.ts',
+        'src/components/common/appAlert.ts',
+        '__tests__/appAlert.test.ts',
+      ],
       rules: { 'no-restricted-imports': 'off' },
     },
   ],

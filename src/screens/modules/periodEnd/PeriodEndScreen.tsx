@@ -1,16 +1,10 @@
 import React from 'react';
-import { CalendarCheck } from '@/theme/icons';
-import { ModulePlaceholder } from '@/components/ModulePlaceholder';
-import type { MainDrawerScreenProps } from '@/navigation/types';
+import { ModuleHomeScreen } from '@/components/module/ModuleHomeScreen';
+import { PERIOD_END_HOME } from './periodEndConfig';
 
-type Props = MainDrawerScreenProps<'PeriodEnd'>;
-
-/**
- * Phân hệ: Công tác cuối kỳ
- * TODO: bố trí nghiệp vụ vào đây (danh sách chứng từ, bộ lọc, chi tiết...).
- */
-export const PeriodEndScreen: React.FC<Props> = () => {
-  return <ModulePlaceholder icon={CalendarCheck} />;
-};
+/** Phân hệ: Công tác cuối kỳ — giao diện dùng chung, chỉ khác cấu hình */
+const PeriodEndScreen: React.FC = () => (
+  <ModuleHomeScreen config={PERIOD_END_HOME} />
+);
 
 export default PeriodEndScreen;

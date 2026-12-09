@@ -17,8 +17,9 @@ export const buildCashOutExchangeBody = (
   gainAccountCode: string | null,
   lossAccountCode: string | null,
   now = new Date(),
+  year = now.getFullYear(),
 ): CashOutExchangeBody => {
-  const range = getTimeRange(time, now);
+  const range = getTimeRange(time, now, year);
   if (!range) {
     throw new Error(`Kỳ "${time}" không hợp lệ cho tính tỷ giá xuất quỹ`);
   }

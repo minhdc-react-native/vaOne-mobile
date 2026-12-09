@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { selectIsLoggedIn, useAuthStore } from '@/store/authStore';
 import type { Currency, OrgGroup, OrgUnit, OrgUnitDto } from '@/types/auth';
@@ -61,4 +62,16 @@ export const useMyCompanies = () => {
     select: groupByCompany,
     enabled,
   });
+};
+
+/** startDate của ĐVCS đang chọn, lấy từ cache my-list (không lưu thêm vào store) */
+export const useSelectedOrgStartDate = (): string | null => {
+  const orgId = useAuthStore(s => s.selectedOrgUnit?.id ?? null);
+  const { data } = useMyCompanies();
+  return useMemo(
+    () =>
+      data?.flatMap(group => group.units).find(unit => unit.id === orgId)
+        ?.startDate ?? null,
+    [data, orgId],
+  );
 };

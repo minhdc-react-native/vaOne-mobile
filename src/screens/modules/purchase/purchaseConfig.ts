@@ -1,13 +1,13 @@
 import {
   ArrowLeftRight,
   Banknote,
-  BookOpenText,
   FileText,
   FolderOpen,
   PackagePlus,
 } from '@/theme/icons';
 import { colors } from '@/theme';
 import { PERMISSIONS } from '@/permissions/rules';
+import { moduleReports } from '@/screens/reports';
 import type { FlowNode } from '@/components/module/flowTypes';
 import type { ModuleHomeConfig } from '@/components/module/ModuleHomeScreen';
 
@@ -68,15 +68,8 @@ export const PURCHASE_FLOW: FlowNode[] = [
   { id: 'node8', kind: 'document', code: 'GHM' },
 ];
 
-/** Báo cáo của phân hệ (mã giống web) */
-export const PURCHASE_REPORTS = [
-  'account-legal-detail-report',
-  'trial-balance-report',
-].map(id => ({
-  id,
-  titleKey: `reports.titles.${id}`,
-  icon: BookOpenText,
-}));
+/** Báo cáo của phân hệ (xếp theo nội dung: screens/reports/moduleReports.ts) */
+export const PURCHASE_REPORTS = moduleReports('purchase');
 
 /** Danh mục của phân hệ (mã giống web) */
 export const PURCHASE_CATEGORIES = [

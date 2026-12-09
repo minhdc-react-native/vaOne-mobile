@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
-import { Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { appAlert, errorText } from '@/components/common/appAlert';
 import { usePermissions } from '@/permissions/usePermissions';
 import { useDeleteVoucher } from '@/services/voucherService';
 import type { Voucher } from '@/types/voucher';
@@ -20,10 +20,10 @@ export const useVoucherDelete = (code: string) => {
   const confirmDelete = useCallback(
     (voucher: Pick<Voucher, 'id' | 'voucherNo'>, onDeleted?: () => void) => {
       if (!canDelete) {
-        Alert.alert(t('permissions.denied'), t('permissions.deniedAction'));
+        appAlert.warning(t('permissions.denied'), t('permissions.deniedAction'));
         return;
       }
-      Alert.alert(
+      appAlert.alert(
         t('documents.delete.title'),
         t('documents.delete.confirm', { no: voucher.voucherNo }),
         [
@@ -31,17 +31,13 @@ export const useVoucherDelete = (code: string) => {
           {
             text: t('documents.delete.action'),
             style: 'destructive',
-            onPress: () =>
-              mutation.mutate(voucher, {
-                onSuccess: () => onDeleted?.(),
-                onError: e =>
-                  Alert.alert(
-                    t('documents.delete.failed'),
-                    e instanceof Error && e.message
-                      ? e.message
-                      : t('common.loadError'),
-                  ),
+            // Giữ hộp thoại (nút xoay) đến khi server trả lời
+            onPressAsync: () =>
+              mutation.mutateAsync(voucher).catch(e => {
+                appAlert.error(t('documents.delete.failed'), errorText(e, t('common.loadError')));
+                throw e;
               }),
+            onPress: onDeleted,
           },
         ],
       );

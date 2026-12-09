@@ -1,6 +1,6 @@
+import { useSelectedYear } from '@/store/periodStore';
 import React, { useCallback, useMemo, useState } from 'react';
 import {
-  Alert,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { appAlert } from '@/components/common/appAlert';
 import {
   Banknote,
   BookOpenText,
@@ -36,7 +37,7 @@ import {
 } from './cashBankConfig';
 import { Card, FlowTile, LinkRow, SectionHeader } from '@/components/common';
 import { openCategory as openCategoryScreen } from '@/screens/categories';
-import { REPORT_ROUTES } from '@/screens/reports';
+import { reportRoute } from '@/screens/reports';
 
 type Props = CashBankScreenProps<'CashBankHome'>;
 
@@ -63,13 +64,18 @@ export const CashBankScreen: React.FC<Props> = ({ navigation }) => {
     () => CATEGORIES.filter(c => can(c.permission)),
     [can],
   );
-  const { counts, loading } = useVoucherCounts(visibleCodes, 'this_month');
+  const year = useSelectedYear();
+  const { counts, loading } = useVoucherCounts(
+    visibleCodes,
+    'this_month',
+    year,
+  );
   const [refreshing, setRefreshing] = useState(false);
 
   const now = new Date();
   const monthLabel = t('cashBank.home.month', {
     month: now.getMonth() + 1,
-    year: now.getFullYear(),
+    year,
   });
 
   const onRefresh = useCallback(async () => {
@@ -82,9 +88,14 @@ export const CashBankScreen: React.FC<Props> = ({ navigation }) => {
     navigation.navigate('VoucherList', { code });
 
   /** Báo cáo đã có trên mobile -> màn hình tương ứng */
-  const openReport = (id: string, titleKey: string) => {
-    const route = REPORT_ROUTES[id];
-    return route ? navigation.navigate(route) : comingSoon(titleKey);
+  const openReport = (link: (typeof REPORTS)[number]) => {
+    const target = reportRoute(link.id, link.filter);
+    return target
+      ? (navigation as unknown as NavigationProp<ParamListBase>).navigate(
+          target.name,
+          target.params,
+        )
+      : comingSoon(link.titleKey);
   };
 
   /** Danh mục đã có trên mobile -> màn hình tương ứng */
@@ -96,7 +107,7 @@ export const CashBankScreen: React.FC<Props> = ({ navigation }) => {
 
   /** Nghiệp vụ chưa làm trên mobile */
   const comingSoon = (titleKey: string) =>
-    Alert.alert(t(titleKey), t('common.comingSoonDesc'));
+    appAlert.info(t(titleKey), t('common.comingSoonDesc'));
 
   const renderTiles = (codes: VoucherCode[]) => (
     <View style={styles.tiles}>
@@ -197,7 +208,7 @@ export const CashBankScreen: React.FC<Props> = ({ navigation }) => {
             color={colors.info}
             tint={colors.infoLight}
             last={i === REPORTS.length - 1}
-            onPress={() => openReport(r.id, r.titleKey)}
+            onPress={() => openReport(r)}
           />
         ))}
       </Card>

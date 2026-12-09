@@ -63,14 +63,18 @@ export const useOrderDetail = (id: string) => {
 };
 
 /** Số order trong kỳ của 1 mã (chỉ lấy `total`) — dùng cho ô nghiệp vụ */
-export const countOrders = (code: string, period: DocumentQuery['period']) =>
+export const countOrders = (
+  code: string,
+  period: DocumentQuery['period'],
+  year: number,
+) =>
   orderService
     .getPage({
       start: 0,
       count: 1,
       quickSearch: '',
       filterConditions: buildDocumentFilters(
-        { voucherCode: code, period },
+        { voucherCode: code, period, year },
         'orderDate',
       ),
       sorterConditions: [],

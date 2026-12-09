@@ -75,12 +75,16 @@ const month = (y: number, m: number) =>
 const quarter = (y: number, q: number) =>
   range(new Date(y, (q - 1) * 3, 1), new Date(y, q * 3, 0));
 
-/** Khoảng ngày của kỳ lọc; `all` -> null (không giới hạn) */
+/**
+ * Khoảng ngày của kỳ lọc; `all` -> null (không giới hạn).
+ * `year` mặc định là năm của `now`; ngày / tháng hiện tại lấy từ `now`.
+ */
 export const getTimeRange = (
   key: TimeRangeKey,
   now = new Date(),
+  year = now.getFullYear(),
 ): DateRange | null => {
-  const y = now.getFullYear();
+  const y = year;
   const m = now.getMonth();
   const d = now.getDate();
   const q = Math.floor(m / 3) + 1;
@@ -125,6 +129,24 @@ export const getTimeRange = (
       return quarter(y, qi + 1);
     }
   }
+};
+
+/**
+ * Danh sách năm chọn được: từ năm `startDate` (ngày khai báo của ĐVCS) đến năm hiện tại,
+ * năm mới nhất đứng trước. Không có / không hợp lệ -> chỉ năm hiện tại.
+ */
+export const yearOptions = (
+  startDate: string | null | undefined,
+  now = new Date(),
+): number[] => {
+  const current = now.getFullYear();
+  const start = Number.parseInt(startDate?.slice(0, 4) ?? '', 10);
+  const first = Number.isFinite(start) && start <= current ? start : current;
+  const years: number[] = [];
+  for (let y = current; y >= first; y--) {
+    years.push(y);
+  }
+  return years;
 };
 
 /** Tháng / quý hiện tại — để đánh dấu trong bảng chọn */

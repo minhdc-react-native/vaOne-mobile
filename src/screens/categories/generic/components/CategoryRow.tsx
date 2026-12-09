@@ -9,6 +9,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { ChevronRight } from '@/theme/icons';
 import { colors, radius, spacing } from '@/theme';
+import { SwipeAction, SwipeableRow } from '@/components/common';
 import { FileImage } from '@/components/common/FileImage';
 import { parseFileIds } from '@/utils/fileIds';
 import type { CategoryConfig, CategoryItem } from '@/types/category';
@@ -23,10 +24,12 @@ interface Props {
   hasChildren?: boolean;
   deleting?: boolean;
   onPress: (item: CategoryItem) => void;
-  onLongPress?: (item: CategoryItem) => void;
+  /** Nút hiện ra khi vuốt dòng sang trái (Xem / Xóa) */
+  actions?: SwipeAction<CategoryItem>[];
 }
 
 const INDENT = 16;
+const NO_ACTIONS: SwipeAction<CategoryItem>[] = [];
 
 /** 1 dòng danh mục: mã (đậm) + tên + nhãn phụ khai báo trong `config.row.tags` */
 export const CategoryRow = memo<Props>(
@@ -37,7 +40,7 @@ export const CategoryRow = memo<Props>(
     hasChildren,
     deleting,
     onPress,
-    onLongPress,
+    actions = NO_ACTIONS,
   }) => {
     const { t } = useTranslation();
     const format = useCategoryFormat();
@@ -56,66 +59,67 @@ export const CategoryRow = memo<Props>(
       .filter(Boolean);
 
     return (
-      <Pressable
-        onPress={() => onPress(item)}
-        onLongPress={onLongPress ? () => onLongPress(item) : undefined}
-        disabled={deleting}
-        style={({ pressed }) => [
-          styles.row,
-          { paddingLeft: spacing.lg + level * INDENT },
-          pressed && styles.pressed,
-          deleting && styles.deleting,
-        ]}
-      >
-        {config.images ? (
-          <FileImage
-            fileId={parseFileIds(item[config.images])[0]}
-            style={styles.thumb}
-            resizeMode={config.imageFit}
-          />
-        ) : null}
-        <View style={styles.body}>
-          <View style={styles.line}>
-            <Text
-              style={[
-                styles.title,
-                hasChildren && styles.bold,
-                inactive && styles.muted,
-              ]}
-              numberOfLines={1}
-            >
-              {title == null ? '' : String(title)}
-            </Text>
-            {inactive ? (
-              <Text style={styles.inactive}>
-                {t('categories.status.inactive')}
+      <SwipeableRow item={item} actions={actions} enabled={!deleting}>
+        <Pressable
+          onPress={() => onPress(item)}
+          disabled={deleting}
+          style={({ pressed }) => [
+            styles.row,
+            { paddingLeft: spacing.lg + level * INDENT },
+            pressed && styles.pressed,
+            deleting && styles.deleting,
+          ]}
+        >
+          {config.images ? (
+            <FileImage
+              fileId={parseFileIds(item[config.images])[0]}
+              style={styles.thumb}
+              resizeMode={config.imageFit}
+            />
+          ) : null}
+          <View style={styles.body}>
+            <View style={styles.line}>
+              <Text
+                style={[
+                  styles.title,
+                  hasChildren && styles.bold,
+                  inactive && styles.muted,
+                ]}
+                numberOfLines={1}
+              >
+                {title == null ? '' : String(title)}
+              </Text>
+              {inactive ? (
+                <Text style={styles.inactive}>
+                  {t('categories.status.inactive')}
+                </Text>
+              ) : null}
+            </View>
+            {subtitle ? (
+              <Text
+                style={[styles.subtitle, inactive && styles.muted]}
+                numberOfLines={2}
+              >
+                {String(subtitle)}
               </Text>
             ) : null}
+            {tags.length ? (
+              <View style={styles.tags}>
+                {tags.map((label, i) => (
+                  <Text key={i} style={styles.tag} numberOfLines={1}>
+                    {label}
+                  </Text>
+                ))}
+              </View>
+            ) : null}
           </View>
-          {subtitle ? (
-            <Text
-              style={[styles.subtitle, inactive && styles.muted]}
-              numberOfLines={2}
-            >
-              {String(subtitle)}
-            </Text>
-          ) : null}
-          {tags.length ? (
-            <View style={styles.tags}>
-              {tags.map((label, i) => (
-                <Text key={i} style={styles.tag} numberOfLines={1}>
-                  {label}
-                </Text>
-              ))}
-            </View>
-          ) : null}
-        </View>
-        {deleting ? (
-          <ActivityIndicator size="small" color={colors.primary} />
-        ) : (
-          <ChevronRight size={16} color={colors.textMuted} />
-        )}
-      </Pressable>
+          {deleting ? (
+            <ActivityIndicator size="small" color={colors.primary} />
+          ) : (
+            <ChevronRight size={16} color={colors.textMuted} />
+          )}
+        </Pressable>
+      </SwipeableRow>
     );
   },
 );

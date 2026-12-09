@@ -1,7 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   FlatList,
   ListRenderItem,
   Pressable,
@@ -12,6 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { appAlert } from '@/components/common/appAlert';
 import {
   ChevronLeft,
   ChevronRight,
@@ -92,7 +92,7 @@ export const OrgPickerLayout: React.FC<Props> = ({
   );
 
   const onLogout = () =>
-    Alert.alert(t('common.logout'), t('common.logoutConfirm'), [
+    appAlert.alert(t('common.logout'), t('common.logoutConfirm'), [
       { text: t('common.cancel'), style: 'cancel' },
       {
         text: t('common.ok'),

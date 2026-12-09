@@ -1,3 +1,4 @@
+import { useSelectedYear } from '@/store/periodStore';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -62,6 +63,7 @@ const CashOutExchangeScreen: React.FC<Props> = ({ navigation }) => {
   const { t } = useTranslation();
   const { fmt, money } = useNumberFormat();
   const [time, setTime] = useState<TimeRangeKey>('this_month');
+  const year = useSelectedYear();
   const [gain, setGain] = useState<SelectItem | null>(null);
   const [loss, setLoss] = useState<SelectItem | null>(null);
   const [codes, setCodes] = useState<string[]>([]);
@@ -123,6 +125,8 @@ const CashOutExchangeScreen: React.FC<Props> = ({ navigation }) => {
       codes,
       gain?.code ?? null,
       loss?.code ?? null,
+      new Date(),
+      year,
     );
     submit(
       body,
@@ -366,7 +370,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   boxOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  boxOnSome: { backgroundColor: colors.textSecondary, borderColor: colors.textSecondary },
+  boxOnSome: {
+    backgroundColor: colors.textSecondary,
+    borderColor: colors.textSecondary,
+  },
   code: { width: 48, fontSize: 15, fontWeight: '700', color: colors.text },
   name: { flex: 1, fontSize: 14, color: colors.textSecondary },
   rate: { fontSize: 13, color: colors.text, fontVariant: ['tabular-nums'] },

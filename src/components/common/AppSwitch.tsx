@@ -9,10 +9,10 @@ interface Props {
   accessibilityLabel?: string;
 }
 
-const TRACK_W = 40;
-const TRACK_H = 24;
-const PAD = 2;
-const THUMB = TRACK_H - PAD * 2;
+const TRACK_W = 30;
+const TRACK_H = 15;
+const PAD = 1;
+const THUMB = TRACK_H - PAD * 1;
 
 /**
  * Công tắc gọn (40×24) thay cho `Switch` native (iOS cố định 51×31,

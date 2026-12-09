@@ -1,23 +1,27 @@
 import React, { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { SwipeAction, SwipeableRow } from '@/components/common';
 import type { DocumentTypeConfig } from '@/constants/documentTypes';
 import { useNumberFormat } from '@/hooks/useNumberFormat';
 import { colors, radius, spacing } from '@/theme';
 import type { FixedAssetVoucher } from '@/types/fixedAsset';
 import { formatDate } from '@/utils/format';
 
+const NO_ACTIONS: SwipeAction<FixedAssetVoucher>[] = [];
+
 interface Props {
   item: FixedAssetVoucher;
   type: DocumentTypeConfig;
   onPress: (item: FixedAssetVoucher) => void;
-  onLongPress?: (item: FixedAssetVoucher) => void;
+  /** Nút hiện ra khi vuốt dòng sang trái (Xem / Xóa...) */
+  actions?: SwipeAction<FixedAssetVoucher>[];
   deleting?: boolean;
 }
 
 /** 1 dòng chứng từ tài sản / công cụ: số CT, lý do, người giao / nhận, tổng tiền */
 export const AssetVoucherItem = memo<Props>(
-  ({ item, type, onPress, onLongPress, deleting }) => {
+  ({ item, type, onPress, actions = NO_ACTIONS, deleting }) => {
     const { t } = useTranslation();
     const { money } = useNumberFormat();
     const Icon = type.icon;
@@ -26,10 +30,14 @@ export const AssetVoucherItem = memo<Props>(
       .join(' → ');
 
     return (
-      <View>
+      <SwipeableRow
+        item={item}
+        actions={actions}
+        enabled={!deleting}
+        style={styles.swipe}
+      >
         <Pressable
           onPress={() => onPress(item)}
-          onLongPress={onLongPress ? () => onLongPress(item) : undefined}
           disabled={deleting}
           style={({ pressed }) => [
             styles.card,
@@ -68,17 +76,17 @@ export const AssetVoucherItem = memo<Props>(
             ) : null}
           </View>
         </Pressable>
-      </View>
+      </SwipeableRow>
     );
   },
 );
 
 const styles = StyleSheet.create({
+  swipe: { marginBottom: spacing.sm, borderRadius: radius.lg },
   card: {
     flexDirection: 'row',
     gap: spacing.md,
     padding: spacing.md,
-    marginBottom: spacing.sm,
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     borderWidth: StyleSheet.hairlineWidth,

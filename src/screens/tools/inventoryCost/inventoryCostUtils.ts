@@ -19,8 +19,9 @@ export const buildInventoryCostBody = (
   warehouseId: string | null,
   productIds: string[],
   now = new Date(),
+  year = now.getFullYear(),
 ): InventoryCostBody => {
-  const range = getTimeRange(time, now);
+  const range = getTimeRange(time, now, year);
   if (!range) {
     throw new Error(`Kỳ "${time}" không hợp lệ cho tính giá xuất kho`);
   }

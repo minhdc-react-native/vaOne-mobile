@@ -18,13 +18,13 @@ import HomeScreen from '@/screens/modules/home';
 import CashBankScreen from '@/screens/modules/cashBank';
 import PurchaseStack from '@/screens/modules/purchase';
 import SalesStack from '@/screens/modules/sales';
-import InvoiceScreen from '@/screens/modules/invoice';
+import InvoiceStack from '@/screens/modules/invoice';
 import InventoryStack from '@/screens/modules/inventory';
 import AssetsStack from '@/screens/modules/assets';
-import CostingScreen from '@/screens/modules/costing';
-import PeriodEndScreen from '@/screens/modules/periodEnd';
-import TaxScreen from '@/screens/modules/tax';
-import ReportsScreen from '@/screens/modules/reports';
+import CostingStack from '@/screens/modules/costing';
+import PeriodEndStack from '@/screens/modules/periodEnd';
+import TaxStack from '@/screens/modules/tax';
+import ReportsStack from '@/screens/modules/reports';
 
 export interface MenuItem {
   route: keyof DrawerParamList;
@@ -64,7 +64,8 @@ export const MENU_ITEMS: MenuItem[] = [
     route: 'Invoice',
     titleKey: 'menu.invoice',
     icon: FileText,
-    component: InvoiceScreen,
+    component: InvoiceStack,
+    headerShown: false,
   },
   {
     route: 'Inventory',
@@ -84,19 +85,28 @@ export const MENU_ITEMS: MenuItem[] = [
     route: 'Costing',
     titleKey: 'menu.costing',
     icon: Calculator,
-    component: CostingScreen,
+    component: CostingStack,
+    headerShown: false,
   },
   {
     route: 'PeriodEnd',
     titleKey: 'menu.periodEnd',
     icon: CalendarCheck,
-    component: PeriodEndScreen,
+    component: PeriodEndStack,
+    headerShown: false,
   },
-  { route: 'Tax', titleKey: 'menu.tax', icon: Landmark, component: TaxScreen },
+  {
+    route: 'Tax',
+    titleKey: 'menu.tax',
+    icon: Landmark,
+    component: TaxStack,
+    headerShown: false,
+  },
   {
     route: 'Reports',
     titleKey: 'menu.reports',
     icon: ChartColumn,
-    component: ReportsScreen,
+    component: ReportsStack,
+    headerShown: false,
   },
 ];

@@ -58,6 +58,13 @@ export { default as Hash } from 'lucide-react-native/icons/hash';
 export { default as Lock } from 'lucide-react-native/icons/lock';
 export { default as LogOut } from 'lucide-react-native/icons/log-out';
 export { default as User } from 'lucide-react-native/icons/user';
+
+// Hộp thoại (AppAlertHost)
+export { default as Info } from 'lucide-react-native/icons/info';
+export { default as CircleCheck } from 'lucide-react-native/icons/circle-check';
+export { default as CircleX } from 'lucide-react-native/icons/circle-x';
+export { default as CircleHelp } from 'lucide-react-native/icons/circle-help';
+export { default as TriangleAlert } from 'lucide-react-native/icons/triangle-alert';
 export { default as X } from 'lucide-react-native/icons/x';
 
 // Chứng từ mua hàng
@@ -97,3 +104,12 @@ export { default as TrendingDown } from 'lucide-react-native/icons/trending-down
 // Hình ảnh (danh mục hàng hóa, logo ngân hàng)
 export { default as ImageIcon } from 'lucide-react-native/icons/image';
 export { default as ImageOff } from 'lucide-react-native/icons/image-off';
+
+// Báo cáo
+export { default as Star } from 'lucide-react-native/icons/star';
+export { default as FileSearch } from 'lucide-react-native/icons/file-search';
+export { default as ChartPie } from 'lucide-react-native/icons/chart-pie';
+export { default as Layers } from 'lucide-react-native/icons/layers';
+export { default as Store } from 'lucide-react-native/icons/store';
+export { default as ShoppingBag } from 'lucide-react-native/icons/shopping-bag';
+export { default as FileBarChart } from 'lucide-react-native/icons/file-bar-chart';

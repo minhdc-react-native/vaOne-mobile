@@ -1,6 +1,7 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { DrawerScreenProps } from '@react-navigation/drawer';
+import type { FilterValues } from '@/screens/reports/engine/types';
 
 /** Màn danh mục dùng chung — stack phân hệ nào cần thì gộp vào ParamList của nó */
 export type CategoryStackParamList = {
@@ -14,7 +15,8 @@ export type CategoryStackParamList = {
 
 /** Báo cáo dùng chung — gộp vào ParamList của stack phân hệ cần dùng */
 export type ReportStackParamList = {
-  CashBookReport: undefined;
+  /** Báo cáo chạy bằng khung chung, `id` = mã báo cáo web */
+  Report: { id: string; filter?: FilterValues };
 };
 
 /** Chứng từ dùng chung (voucher + order), `code` là mã chứng từ của web */
@@ -63,18 +65,38 @@ export type AssetsStackParamList = {
   AssetsHome: undefined;
 } & SharedStackParamList;
 
+export type InvoiceStackParamList = {
+  InvoiceHome: undefined;
+} & SharedStackParamList;
+
+export type CostingStackParamList = {
+  CostingHome: undefined;
+} & SharedStackParamList;
+
+export type PeriodEndStackParamList = {
+  PeriodEndHome: undefined;
+} & SharedStackParamList;
+
+export type TaxStackParamList = {
+  TaxHome: undefined;
+} & SharedStackParamList;
+
+export type ReportsStackParamList = {
+  ReportsHome: undefined;
+} & SharedStackParamList;
+
 export type DrawerParamList = {
   Home: undefined;
   CashBank: NavigatorScreenParams<CashBankStackParamList> | undefined;
   Purchase: NavigatorScreenParams<PurchaseStackParamList> | undefined;
   Sales: NavigatorScreenParams<SalesStackParamList> | undefined;
-  Invoice: undefined;
+  Invoice: NavigatorScreenParams<InvoiceStackParamList> | undefined;
   Inventory: NavigatorScreenParams<InventoryStackParamList> | undefined;
   Assets: NavigatorScreenParams<AssetsStackParamList> | undefined;
-  Costing: undefined;
-  PeriodEnd: undefined;
-  Tax: undefined;
-  Reports: undefined;
+  Costing: NavigatorScreenParams<CostingStackParamList> | undefined;
+  PeriodEnd: NavigatorScreenParams<PeriodEndStackParamList> | undefined;
+  Tax: NavigatorScreenParams<TaxStackParamList> | undefined;
+  Reports: NavigatorScreenParams<ReportsStackParamList> | undefined;
 };
 
 export type RootStackParamList = {

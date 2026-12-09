@@ -1,6 +1,7 @@
 import {
   filterAccountRows,
   flattenAccountTree,
+  getMaxAccountLevel,
 } from '../src/utils/accountTree';
 
 const acc = (code: string, name: string, extra: object = {}): any => ({
@@ -53,4 +54,18 @@ test('lọc trạng thái', () => {
   expect(
     filterAccountRows(rows, 'tien', 'active').map(r => r.account.code),
   ).toEqual(['111', '1111']);
+});
+
+test('getMaxAccountLevel: độ sâu lớn nhất của cây (gốc = 1)', () => {
+  expect(getMaxAccountLevel([])).toBe(1);
+  expect(getMaxAccountLevel([acc('111', 'a')])).toBe(1);
+  expect(getMaxAccountLevel(tree)).toBe(2);
+  expect(
+    getMaxAccountLevel([
+      acc('112', 'b'),
+      acc('131', 'c', {
+        children: [acc('1311', 'd', { children: [acc('13111', 'e')] })],
+      }),
+    ]),
+  ).toBe(3);
 });

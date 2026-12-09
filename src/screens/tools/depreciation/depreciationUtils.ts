@@ -13,8 +13,9 @@ export const buildDepreciationBody = (
   type: 1 | 2,
   time: TimeRangeKey,
   now = new Date(),
+  year = now.getFullYear(),
 ): DepreciationBody => {
-  const range = getTimeRange(time, now);
+  const range = getTimeRange(time, now, year);
   if (!range) {
     throw new Error(`Kỳ "${time}" không hợp lệ cho tính khấu hao / phân bổ`);
   }

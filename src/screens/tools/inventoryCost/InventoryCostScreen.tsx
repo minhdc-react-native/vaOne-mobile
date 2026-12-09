@@ -1,3 +1,4 @@
+import { useSelectedYear } from '@/store/periodStore';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -28,6 +29,7 @@ const MAX_CHIPS = 12;
 const InventoryCostScreen: React.FC<Props> = () => {
   const { t } = useTranslation();
   const [time, setTime] = useState<TimeRangeKey>('this_month');
+  const year = useSelectedYear();
   const [warehouse, setWarehouse] = useState<SelectItem | null>(null);
   const [products, setProducts] = useState<SelectItem[]>([]);
   const [picker, setPicker] = useState<'warehouse' | 'product' | null>(null);
@@ -44,6 +46,8 @@ const InventoryCostScreen: React.FC<Props> = () => {
       time,
       warehouse?.id ?? null,
       products.map(p => p.id),
+      new Date(),
+      year,
     );
     submit(
       body,

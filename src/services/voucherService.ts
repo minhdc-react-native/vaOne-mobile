@@ -69,18 +69,22 @@ export const useVoucherDetail = (id: string) => {
 };
 
 /** Số chứng từ trong tháng của từng loại (chỉ lấy `total`, count = 1) */
-export const useVoucherCounts = (codes: string[], period: TimeRangeKey) => {
+export const useVoucherCounts = (
+  codes: string[],
+  period: TimeRangeKey,
+  year: number,
+) => {
   const orgId = useOrgUnitId();
   return useQueries({
     queries: codes.map(code => ({
-      queryKey: ['voucher', orgId, 'count', code, period],
+      queryKey: ['voucher', orgId, 'count', code, period, year],
       queryFn: () =>
         voucherService
           .getPage({
             start: 0,
             count: 1,
             quickSearch: '',
-            filterConditions: buildFilters({ voucherCode: code, period }),
+            filterConditions: buildFilters({ voucherCode: code, period, year }),
             sorterConditions: [],
           })
           .then(r => r.total ?? 0),

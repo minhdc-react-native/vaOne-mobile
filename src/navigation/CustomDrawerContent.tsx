@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   StyleSheet,
   Text,
@@ -14,6 +13,7 @@ import {
 } from '@react-navigation/drawer';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { appAlert } from '@/components/common/appAlert';
 import { ArrowLeftRight, LogOut } from '@/theme/icons';
 import { LanguageSwitcher } from '@/components/common';
 import { MENU_ITEMS } from '@/constants/menu';
@@ -47,7 +47,7 @@ export const CustomDrawerContent: React.FC<DrawerContentComponentProps> = ({
     queryClient.refetchQueries({ queryKey: [PERMISSIONS_QUERY_KEY] });
 
   const onLogout = () =>
-    Alert.alert(t('common.logout'), t('common.logoutConfirm'), [
+    appAlert.alert(t('common.logout'), t('common.logoutConfirm'), [
       { text: t('common.cancel'), style: 'cancel' },
       {
         text: t('common.ok'),
@@ -89,7 +89,6 @@ export const CustomDrawerContent: React.FC<DrawerContentComponentProps> = ({
         <ArrowLeftRight size={16} color={colors.primaryDark} />
         <Text style={styles.switchText}>{t('common.switchOrgUnit')}</Text>
       </Pressable>
-
       <DrawerContentScrollView
         contentContainerStyle={styles.menu}
         showsVerticalScrollIndicator={false}

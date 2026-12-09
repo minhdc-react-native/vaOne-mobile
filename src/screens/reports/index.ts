@@ -1,23 +1,26 @@
 import type { ReportStackParamList } from '@/navigation/types';
-import type { EntryRoute, SharedScreen } from '@/navigation/sharedScreens';
-import CashBookReportScreen from './cashBook/CashBookReportScreen';
+import type { SharedScreen } from '@/navigation/sharedScreens';
+import React from 'react';
+import ReportScreen from './engine/ReportScreen';
+import { FavoriteButton } from './engine/FavoriteButton';
 
 /**
- * Báo cáo dùng chung cho mọi phân hệ.
- * Thêm báo cáo mới: tạo `screens/reports/<tên>/`, thêm route vào
- * `ReportStackParamList`, rồi khai báo 1 dòng ở đây — mọi stack phân hệ tự có.
+ * Báo cáo dùng chung cho mọi phân hệ: mỗi báo cáo khai báo 1 `ReportDef`
+ * trong `definitions/`, hiển thị bằng màn `Report` dùng chung.
+ * Mở báo cáo theo mã web: `reportRoute(id, filter)`.
  */
 export const REPORT_SCREENS: SharedScreen<keyof ReportStackParamList>[] = [
   {
-    name: 'CashBookReport',
-    component: CashBookReportScreen,
-    options: t => ({ title: t('reports.titles.cash-book-report') }),
+    name: 'Report',
+    component: ReportScreen,
+    options: (t, params) => ({
+      title: t(`reports.titles.${params?.id}`),
+      headerRight: () =>
+        React.createElement(FavoriteButton, { id: params?.id ?? '' }),
+    }),
   },
 ];
 
-/** Mã báo cáo (giống web: REPORT_KEY) -> route trên mobile. Không có = chưa làm */
-export const REPORT_ROUTES: Partial<
-  Record<string, EntryRoute<ReportStackParamList>>
-> = {
-  'cash-book-report': 'CashBookReport',
-};
+export { reportRoute, isReportAvailable } from './reportNavigation';
+export { moduleReports } from './moduleReports';
+export type { ModuleReportLink, ReportModule } from './moduleReports';

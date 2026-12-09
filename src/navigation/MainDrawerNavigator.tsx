@@ -27,14 +27,13 @@ export const MainDrawerNavigator: React.FC = () => {
     () => MENU_ITEMS.filter(item => canModule(item.route)),
     [canModule],
   );
-
   return (
     <Drawer.Navigator
       initialRouteName="Home"
       drawerContent={renderDrawerContent}
       screenOptions={{
         drawerType: 'front', // side bar ẩn bên trái, trượt đè lên nội dung
-        drawerStyle: { width: '80%', maxWidth: 250 },
+        drawerStyle: { width: '80%', maxWidth: 270 },
         swipeEdgeWidth: 40,
         lazy: true, // chỉ mount màn hình khi mở lần đầu
         freezeOnBlur: true, // tab ẩn không re-render (react-native-screens)

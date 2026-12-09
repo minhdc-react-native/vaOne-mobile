@@ -1,5 +1,4 @@
 import {
-  BookOpenText,
   Boxes,
   Calculator,
   ClipboardCheck,
@@ -8,6 +7,7 @@ import {
 } from '@/theme/icons';
 import { colors } from '@/theme';
 import { PERMISSIONS } from '@/permissions/rules';
+import { moduleReports } from '@/screens/reports';
 import type { FlowNode } from '@/components/module/flowTypes';
 import type { ModuleHomeConfig } from '@/components/module/ModuleHomeScreen';
 
@@ -65,15 +65,8 @@ export const INVENTORY_FLOW: FlowNode[] = [
   },
 ];
 
-/** Báo cáo của phân hệ (mã giống web) */
-export const INVENTORY_REPORTS = [
-  'account-legal-detail-report',
-  'trial-balance-report',
-].map(id => ({
-  id,
-  titleKey: `reports.titles.${id}`,
-  icon: BookOpenText,
-}));
+/** Báo cáo của phân hệ (xếp theo nội dung: screens/reports/moduleReports.ts) */
+export const INVENTORY_REPORTS = moduleReports('inventory');
 
 /** Danh mục của phân hệ (mã giống web) */
 export const INVENTORY_CATEGORIES = [

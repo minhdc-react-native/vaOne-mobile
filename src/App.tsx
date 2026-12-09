@@ -5,6 +5,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { RootNavigator } from '@/navigation/RootNavigator';
+import { AppAlertHost } from '@/components/common/AppAlertHost';
 import { queryClient } from '@/services/queryClient';
 
 const App: React.FC = () => (
@@ -12,6 +13,7 @@ const App: React.FC = () => (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <RootNavigator />
+        <AppAlertHost />
       </QueryClientProvider>
     </SafeAreaProvider>
   </GestureHandlerRootView>

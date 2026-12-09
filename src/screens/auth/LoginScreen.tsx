@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -12,6 +11,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Controller, RegisterOptions, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { appAlert } from '@/components/common/appAlert';
 import { Check, Database, KeyRound, Mail } from '@/theme/icons';
 import {
   AppButton,
@@ -103,10 +103,13 @@ const LoginScreen: React.FC = () => {
   const onForgotPassword = () => {
     const email = getValues('username').trim();
     if (!email) {
-      Alert.alert(t('login.forgotTitle'), t('login.errors.forgotNeedUsername'));
+      appAlert.warning(
+        t('login.forgotTitle'),
+        t('login.errors.forgotNeedUsername'),
+      );
       return;
     }
-    Alert.alert(t('login.forgotTitle'), t('login.forgotMessage', { email }));
+    appAlert.info(t('login.forgotTitle'), t('login.forgotMessage', { email }));
   };
 
   const errorText = (msg?: string) =>

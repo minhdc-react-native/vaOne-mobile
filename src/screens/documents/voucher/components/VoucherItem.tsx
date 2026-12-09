@@ -1,19 +1,22 @@
 import React, { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { SwipeAction, SwipeableRow } from '@/components/common';
 import { colors, radius, spacing } from '@/theme';
 import type { Voucher } from '@/types/voucher';
 import { useNumberFormat } from '@/hooks/useNumberFormat';
 import { directionSign, DocumentTypeConfig } from '@/constants/documentTypes';
 import { StatusBadge } from '../../components/StatusBadge';
 
+const NO_ACTIONS: SwipeAction<Voucher>[] = [];
+
 interface Props {
   item: Voucher;
   type: DocumentTypeConfig;
   baseCurrency: string;
   onPress: (item: Voucher) => void;
-  /** Nhấn giữ -> menu thao tác (Xem / Xóa) */
-  onLongPress?: (item: Voucher) => void;
+  /** Nút hiện ra khi vuốt dòng sang trái (Xem / Xóa...) */
+  actions?: SwipeAction<Voucher>[];
   /** Đang xóa dòng này -> làm mờ, khóa thao tác */
   deleting?: boolean;
 }
@@ -23,7 +26,7 @@ interface Props {
  * và dòng tách Tiền trước thuế / Tiền thuế khi chứng từ có thuế.
  */
 export const VoucherItem = memo<Props>(
-  ({ item, type, baseCurrency, onPress, onLongPress, deleting }) => {
+  ({ item, type, baseCurrency, onPress, actions = NO_ACTIONS, deleting }) => {
     const { t } = useTranslation();
     const { money } = useNumberFormat();
     const Icon = type.icon;
@@ -34,10 +37,14 @@ export const VoucherItem = memo<Props>(
     const sign = directionSign(type.direction);
 
     return (
-      <View>
+      <SwipeableRow
+        item={item}
+        actions={actions}
+        enabled={!deleting}
+        style={styles.swipe}
+      >
         <Pressable
           onPress={() => onPress(item)}
-          onLongPress={onLongPress ? () => onLongPress(item) : undefined}
           disabled={deleting}
           style={({ pressed }) => [
             styles.card,
@@ -95,17 +102,17 @@ export const VoucherItem = memo<Props>(
             </View>
           </View>
         </Pressable>
-      </View>
+      </SwipeableRow>
     );
   },
 );
 
 const styles = StyleSheet.create({
+  swipe: { marginBottom: spacing.sm, borderRadius: radius.lg },
   card: {
     flexDirection: 'row',
     gap: spacing.md,
     padding: spacing.md,
-    marginBottom: spacing.sm,
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     borderWidth: StyleSheet.hairlineWidth,

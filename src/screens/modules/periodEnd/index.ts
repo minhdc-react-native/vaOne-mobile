@@ -1,1 +1,1 @@
-export { default } from './PeriodEndScreen';
+export { default } from './PeriodEndStack';

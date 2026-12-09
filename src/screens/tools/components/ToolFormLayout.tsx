@@ -1,10 +1,11 @@
 import React, { useCallback } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { UseMutationResult } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { AppButton, Card } from '@/components/common';
+import { appAlert, errorText } from '@/components/common/appAlert';
 import { colors, radius, spacing } from '@/theme';
 import type { IconType } from '@/theme/icons';
 
@@ -23,26 +24,48 @@ export const useToolSubmit = <B,>(
   const navigation = useNavigation();
 
   return useCallback(
-    (body: B, confirmMessage: string) =>
-      Alert.alert(t(titleKey), confirmMessage, [
-        { text: t('common.cancel'), style: 'cancel' },
-        {
-          text: t('tools.submit'),
-          onPress: () =>
-            mutation.mutate(body, {
-              onSuccess: () =>
-                Alert.alert(t(titleKey), t('tools.taskWaiting'), [
-                  { text: t('common.ok'), onPress: () => navigation.goBack() },
-                ]),
-              onError: e => {
-                if (handleError?.(e)) {
-                  return;
-                }
-                Alert.alert(t(failedKey), e?.message || t('common.loadError'));
-              },
-            }),
-        },
-      ]),
+    (body: B, confirmMessage: string) => {
+      /** Lỗi chờ `handleError` xử lý sau khi hộp thoại đóng (nó có thể mở BottomSheet) */
+      let deferred: Error | undefined;
+      const showFailed = (e: Error) =>
+        appAlert.error(t(failedKey), errorText(e, t('common.loadError')));
+
+      appAlert.alert(
+        t(titleKey),
+        confirmMessage,
+        [
+          { text: t('common.cancel'), style: 'cancel' },
+          {
+            text: t('tools.submit'),
+            // Giữ hộp thoại (nút xoay) đến khi server trả lời; thông báo kết
+            // quả hiện nối tiếp ngay
+            onPressAsync: () =>
+              mutation.mutateAsync(body).then(
+                () =>
+                  appAlert.alert(
+                    t(titleKey),
+                    t('tools.taskWaiting'),
+                    [{ text: t('common.ok'), onPress: () => navigation.goBack() }],
+                    { type: 'success', cancelable: false },
+                  ),
+                (e: Error) => {
+                  if (handleError) {
+                    deferred = e;
+                  } else {
+                    showFailed(e);
+                  }
+                },
+              ),
+            onPress: () => {
+              if (deferred && !handleError?.(deferred)) {
+                showFailed(deferred);
+              }
+            },
+          },
+        ],
+        { type: 'confirm' },
+      );
+    },
     [failedKey, handleError, mutation, navigation, t, titleKey],
   );
 };

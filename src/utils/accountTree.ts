@@ -17,6 +17,19 @@ export const flattenAccountTree = (
     ...flattenAccountTree(account.children, level + 1),
   ]);
 
+/**
+ * Số bậc của cây tài khoản (gốc = bậc 1) — web: getMaxLevel
+ * (shared/components/DataTable/utils/helper.ts), dùng cho useGetLevelAccount.
+ */
+export const getMaxAccountLevel = (nodes: Account[] = [], level = 1): number =>
+  nodes.reduce(
+    (max, a) =>
+      a.children?.length
+        ? Math.max(max, getMaxAccountLevel(a.children, level + 1))
+        : max,
+    level,
+  );
+
 /** Bỏ dấu tiếng Việt để tìm "tien mat" ra "Tiền mặt" */
 export const removeDiacritics = (s: string) =>
   s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');

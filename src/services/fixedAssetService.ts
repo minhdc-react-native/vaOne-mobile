@@ -82,14 +82,18 @@ export const useAssetVoucherDetail = (id: string) => {
   });
 };
 
-export const countAssetVouchers = (code: string, period: TimeRangeKey) =>
+export const countAssetVouchers = (
+  code: string,
+  period: TimeRangeKey,
+  year: number,
+) =>
   fixedAssetVoucherService
     .getPage({
       start: 0,
       count: 1,
       quickSearch: '',
       filterConditions: buildDocumentFilters(
-        { voucherCode: code, period },
+        { voucherCode: code, period, year },
         'voucherDate',
       ),
       sorterConditions: [],
@@ -102,11 +106,17 @@ export interface AssetQuery {
   /** 1 tài sản cố định, 2 công cụ dụng cụ */
   type: 1 | 2;
   period: TimeRangeKey;
+  /** Năm của kỳ */
+  year: number;
   quickSearch?: string;
 }
 
 /** Web: getFilterConditionByFixedAssetToolsType + lọc ngày tăng theo kỳ */
-const buildAssetFilters = ({ type, period }: AssetQuery): FilterCondition[] => {
+const buildAssetFilters = ({
+  type,
+  period,
+  year,
+}: AssetQuery): FilterCondition[] => {
   const filters: FilterCondition[] = [
     {
       id: 'typeId',
@@ -117,7 +127,7 @@ const buildAssetFilters = ({ type, period }: AssetQuery): FilterCondition[] => {
       hidden: true,
     },
   ];
-  const range = getTimeRange(period);
+  const range = getTimeRange(period, new Date(), year);
   if (range) {
     filters.push(
       {
@@ -173,13 +183,13 @@ export const useAssetDetail = (id: string) => {
   });
 };
 
-export const countAssets = (type: 1 | 2, period: TimeRangeKey) =>
+export const countAssets = (type: 1 | 2, period: TimeRangeKey, year: number) =>
   fixedAssetService
     .getPage({
       start: 0,
       count: 1,
       quickSearch: '',
-      filterConditions: buildAssetFilters({ type, period }),
+      filterConditions: buildAssetFilters({ type, period, year }),
       sorterConditions: [],
     })
     .then(r => r.total ?? 0);

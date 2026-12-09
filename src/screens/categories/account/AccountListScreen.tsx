@@ -10,7 +10,12 @@ import {
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Inbox, Search } from '@/theme/icons';
-import { AppButton, EmptyState } from '@/components/common';
+import {
+  AppButton,
+  closeOpenSwipeRow,
+  EmptyState,
+  useSwipeActions,
+} from '@/components/common';
 import { useAccountTree } from '@/services/accountService';
 import { colors, radius, spacing } from '@/theme';
 import type { CategoryScreenProps } from '@/navigation/types';
@@ -35,7 +40,7 @@ const AccountListScreen: React.FC<Props> = ({ navigation }) => {
   const [status, setStatus] = useState<AccountStatusFilter>('all');
   const { data, isLoading, isError, error, refetch, isRefetching } =
     useAccountTree();
-  const { canEdit, canDelete, showMenu, deletingId } = useAccountActions();
+  const { canEdit, canDelete, confirmDelete, deletingId } = useAccountActions();
 
   const allRows = useMemo(() => flattenAccountTree(data), [data]);
   // Lọc tại máy: cây đã tải đủ nên tìm tức thì, không gọi server mỗi lần gõ
@@ -54,14 +59,20 @@ const AccountListScreen: React.FC<Props> = ({ navigation }) => {
     [navigation],
   );
 
-  const onLongPress = useCallback(
-    (row: Row) =>
-      showMenu(row.account, {
-        view: () => openDetail(row),
-        edit: () => navigation.navigate('AccountEdit', { id: row.account.id }),
-      }),
-    [navigation, openDetail, showMenu],
+  const editRow = useCallback(
+    (row: Row) => navigation.navigate('AccountEdit', { id: row.account.id }),
+    [navigation],
   );
+  const deleteRow = useCallback(
+    (row: Row) => confirmDelete(row.account),
+    [confirmDelete],
+  );
+  /** Vuốt dòng sang trái: Xem / Sửa / Xóa (chỉ hiện thao tác được cấp quyền) */
+  const actions = useSwipeActions({
+    view: openDetail,
+    edit: canEdit ? editRow : undefined,
+    remove: canDelete ? deleteRow : undefined,
+  });
 
   const renderItem: ListRenderItem<Row> = useCallback(
     ({ item }) => (
@@ -70,10 +81,10 @@ const AccountListScreen: React.FC<Props> = ({ navigation }) => {
         indent={!searching}
         deleting={deletingId === item.account.id}
         onPress={openDetail}
-        onLongPress={canEdit || canDelete ? onLongPress : undefined}
+        actions={actions}
       />
     ),
-    [canDelete, canEdit, deletingId, onLongPress, openDetail, searching],
+    [actions, deletingId, openDetail, searching],
   );
 
   const renderEmpty = () => {
@@ -133,6 +144,9 @@ const AccountListScreen: React.FC<Props> = ({ navigation }) => {
               onPress={() => setStatus(s)}
             />
           ))}
+        </View>
+        <View style={styles.statusRow}>
+          <Text style={styles.hint}>{t('account.swipeHint')}</Text>
           <View style={styles.flex} />
           {!isLoading && !isError ? (
             <Text style={styles.total}>
@@ -140,9 +154,6 @@ const AccountListScreen: React.FC<Props> = ({ navigation }) => {
             </Text>
           ) : null}
         </View>
-        {canEdit || canDelete ? (
-          <Text style={styles.hint}>{t('account.longPressHint')}</Text>
-        ) : null}
       </View>
 
       <FlatList
@@ -156,6 +167,7 @@ const AccountListScreen: React.FC<Props> = ({ navigation }) => {
           refetch();
         }}
         keyboardDismissMode="on-drag"
+        onScrollBeginDrag={closeOpenSwipeRow}
         keyboardShouldPersistTaps="handled"
         initialNumToRender={20}
         windowSize={11}

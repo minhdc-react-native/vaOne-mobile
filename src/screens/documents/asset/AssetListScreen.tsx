@@ -1,14 +1,13 @@
+import { useSelectedYear } from '@/store/periodStore';
 import React, { useCallback, useMemo, useState } from 'react';
+import { useSwipeActions } from '@/components/common';
 import { getDocumentType } from '@/constants/documentTypes';
 import type { DocumentScreenProps } from '@/navigation/types';
 import { useAssetList, useDeleteAsset } from '@/services/fixedAssetService';
 import type { FixedAsset } from '@/types/fixedAsset';
 import type { TimeRangeKey } from '@/utils/timeRange';
 import { DocumentListView, useDebounced } from '../components/DocumentListView';
-import {
-  useDocumentDelete,
-  useDocumentMenu,
-} from '../components/documentActions';
+import { useDocumentDelete } from '../components/documentActions';
 import { AssetItem } from './components/AssetItem';
 
 type Props = DocumentScreenProps<'AssetList'>;
@@ -22,11 +21,13 @@ const AssetListScreen: React.FC<Props> = ({ navigation, route }) => {
   const type = getDocumentType(route.params.code)!;
   const [keyword, setKeyword] = useState('');
   const [period, setPeriod] = useState<TimeRangeKey>('all');
+  const year = useSelectedYear();
   const quickSearch = useDebounced(keyword.trim());
 
   const query = useAssetList({
     type: type.assetType ?? 1,
     period,
+    year,
     quickSearch,
   });
   const items = useMemo(
@@ -39,23 +40,17 @@ const AssetListScreen: React.FC<Props> = ({ navigation, route }) => {
     useDeleteAsset(),
     assetCode,
   );
-  const showMenu = useDocumentMenu();
 
   const onPressItem = useCallback(
     (item: FixedAsset) =>
       navigation.navigate('AssetDetail', { id: item.id, code: type.code }),
     [navigation, type.code],
   );
-  const onLongPressItem = useCallback(
-    (item: FixedAsset) =>
-      showMenu(
-        `${item.code} - ${item.name}`,
-        canDelete,
-        () => onPressItem(item),
-        () => confirmDelete(item),
-      ),
-    [canDelete, confirmDelete, onPressItem, showMenu],
-  );
+  /** Vuốt dòng sang trái: Xem / Xóa (Xóa chỉ có khi được cấp quyền Delete) */
+  const actions = useSwipeActions({
+    view: onPressItem,
+    remove: canDelete ? confirmDelete : undefined,
+  });
 
   const renderItem = useCallback(
     ({ item }: { item: FixedAsset }) => (
@@ -63,11 +58,11 @@ const AssetListScreen: React.FC<Props> = ({ navigation, route }) => {
         item={item}
         type={type}
         onPress={onPressItem}
-        onLongPress={onLongPressItem}
+        actions={actions}
         deleting={deletingId === item.id}
       />
     ),
-    [deletingId, onLongPressItem, onPressItem, type],
+    [deletingId, actions, onPressItem, type],
   );
 
   return (
@@ -81,7 +76,7 @@ const AssetListScreen: React.FC<Props> = ({ navigation, route }) => {
       onKeywordChange={setKeyword}
       period={period}
       onPeriodChange={setPeriod}
-      longPressHint={canDelete}
+      swipeHint
       isLoading={query.isLoading}
       isError={query.isError}
       error={query.error}

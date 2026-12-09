@@ -1,6 +1,6 @@
+import { useSelectedYear } from '@/store/periodStore';
 import React, { useCallback, useMemo, useState } from 'react';
 import {
-  Alert,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { appAlert } from '@/components/common/appAlert';
 import { Card, LinkRow, SectionHeader } from '@/components/common';
 import { FlowGrid } from './FlowGrid';
 import { filterFlowNodes, flowCodes } from './flowTypes';
@@ -19,7 +20,7 @@ import {
 } from '@/constants/documentTypes';
 import { usePermissions } from '@/permissions/usePermissions';
 import { openCategory as openCategoryScreen } from '@/screens/categories';
-import { REPORT_ROUTES } from '@/screens/reports';
+import { reportRoute } from '@/screens/reports';
 import { useDocumentCounts } from '@/services/documentCounts';
 import { useAuthStore } from '@/store/authStore';
 import { colors, radius, spacing } from '@/theme';
@@ -31,6 +32,7 @@ import {
 } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { SharedStackParamList } from '@/navigation/types';
+import type { FilterValues } from '@/screens/reports/engine/types';
 import type { IconType } from '@/theme/icons';
 import type { FlowNode } from './flowTypes';
 
@@ -40,6 +42,8 @@ export interface ModuleLink {
   icon: IconType;
   /** Không khai báo = luôn hiển thị */
   permission?: string;
+  /** Báo cáo: bộ lọc mở sẵn */
+  filter?: FilterValues;
 }
 
 /** Nội dung 1 tab: sơ đồ luồng + báo cáo + danh mục (theo <module>-config.ts của web) */
@@ -99,12 +103,17 @@ export const ModuleHomeScreen: React.FC<{ config: ModuleHomeConfig }> = ({
     () => section.categories.filter(c => can(c.permission)),
     [can, section.categories],
   );
-  const { counts, loading } = useDocumentCounts(visibleCodes, 'this_month');
+  const year = useSelectedYear();
+  const { counts, loading } = useDocumentCounts(
+    visibleCodes,
+    'this_month',
+    year,
+  );
 
   const now = new Date();
   const monthLabel = t('cashBank.home.month', {
     month: now.getMonth() + 1,
-    year: now.getFullYear(),
+    year,
   });
 
   const onRefresh = useCallback(async () => {
@@ -115,7 +124,7 @@ export const ModuleHomeScreen: React.FC<{ config: ModuleHomeConfig }> = ({
 
   /** Nghiệp vụ / báo cáo / danh mục chưa làm trên mobile */
   const comingSoon = (titleKey: string) =>
-    Alert.alert(t(titleKey), t('common.comingSoonDesc'));
+    appAlert.info(t(titleKey), t('common.comingSoonDesc'));
 
   const openTool = (node: Extract<FlowNode, { kind: 'tool' }>) =>
     node.route
@@ -128,9 +137,14 @@ export const ModuleHomeScreen: React.FC<{ config: ModuleHomeConfig }> = ({
   const openList = (code: string) =>
     navigation.navigate(documentListRoute(code), { code });
 
-  const openReport = (id: string, titleKey: string) => {
-    const route = REPORT_ROUTES[id];
-    return route ? navigation.navigate(route) : comingSoon(titleKey);
+  const openReport = (link: ModuleLink) => {
+    const target = reportRoute(link.id, link.filter);
+    return target
+      ? (navigation as unknown as NavigationProp<ParamListBase>).navigate(
+          target.name,
+          target.params,
+        )
+      : comingSoon(link.titleKey);
   };
 
   const openCategory = (id: string, titleKey: string) =>
@@ -159,7 +173,13 @@ export const ModuleHomeScreen: React.FC<{ config: ModuleHomeConfig }> = ({
         <Text style={styles.heroUnit} numberOfLines={1}>
           {orgUnit ? `${orgUnit.code} - ${orgUnit.name}` : ''}
         </Text>
-        <Text style={styles.heroHint}>{t('cashBank.home.hint')}</Text>
+        <Text style={styles.heroHint}>
+          {t(
+            section.flow.length
+              ? 'cashBank.home.hint'
+              : 'reports.hub.moduleReportsHint',
+          )}
+        </Text>
       </View>
 
       {config.tabs ? (
@@ -183,15 +203,19 @@ export const ModuleHomeScreen: React.FC<{ config: ModuleHomeConfig }> = ({
         </View>
       ) : null}
 
-      <SectionHeader title={t(config.flowTitleKey)} icon={Workflow} />
-      <FlowGrid
-        nodes={nodes}
-        counts={counts}
-        loading={loading}
-        caption={t('cashBank.home.vouchersThisMonth')}
-        onOpenCode={openList}
-        onTool={openTool}
-      />
+      {section.flow.length ? (
+        <>
+          <SectionHeader title={t(config.flowTitleKey)} icon={Workflow} />
+          <FlowGrid
+            nodes={nodes}
+            counts={counts}
+            loading={loading}
+            caption={t('cashBank.home.vouchersThisMonth')}
+            onOpenCode={openList}
+            onTool={openTool}
+          />
+        </>
+      ) : null}
 
       <SectionHeader title={t('cashBank.home.reports')} icon={BookOpenText} />
       <Card>
@@ -203,7 +227,7 @@ export const ModuleHomeScreen: React.FC<{ config: ModuleHomeConfig }> = ({
             color={colors.info}
             tint={colors.infoLight}
             last={i === section.reports.length - 1}
-            onPress={() => openReport(r.id, r.titleKey)}
+            onPress={() => openReport(r)}
           />
         ))}
       </Card>

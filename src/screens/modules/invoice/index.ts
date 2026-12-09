@@ -1,1 +1,1 @@
-export { default } from './InvoiceScreen';
+export { default } from './InvoiceStack';

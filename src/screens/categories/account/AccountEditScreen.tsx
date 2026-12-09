@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -14,6 +13,7 @@ import { usePreventRemove } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Controller, RegisterOptions, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { appAlert, errorText } from '@/components/common/appAlert';
 import { AppButton, AppSwitch, AppTextInput } from '@/components/common';
 import { useAccountDetail, useUpdateAccount } from '@/services/accountService';
 import { colors, radius, spacing } from '@/theme';
@@ -128,7 +128,7 @@ const AccountEditScreen: React.FC<Props> = ({ navigation, route }) => {
    * được phía JS nên màn native đã đóng mà state JS vẫn còn -> lỗi lệch trạng thái.
    */
   usePreventRemove(isDirty && !saved, ({ data: { action } }) => {
-    Alert.alert(t('account.discard.title'), t('account.discard.message'), [
+    appAlert.alert(t('account.discard.title'), t('account.discard.message'), [
       { text: t('account.discard.stay'), style: 'cancel' },
       {
         text: t('account.discard.confirm'),
@@ -161,9 +161,9 @@ const AccountEditScreen: React.FC<Props> = ({ navigation, route }) => {
       {
         onSuccess: () => setSaved(true),
         onError: e =>
-          Alert.alert(
+          appAlert.error(
             t('account.save.failed'),
-            e instanceof Error && e.message ? e.message : t('common.loadError'),
+            errorText(e, t('common.loadError')),
           ),
       },
     );

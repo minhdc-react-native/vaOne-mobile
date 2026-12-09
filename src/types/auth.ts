@@ -72,6 +72,8 @@ export interface OrgUnitDto {
   address: string | null;
   currencyCode: string;
   accountingRegime: string;
+  /** Ngày khai báo ĐVCS (bắt đầu sử dụng) — giới hạn danh sách năm */
+  startDate: string | null;
   status: number;
 }
 

@@ -1,16 +1,10 @@
 import React from 'react';
-import { Calculator } from '@/theme/icons';
-import { ModulePlaceholder } from '@/components/ModulePlaceholder';
-import type { MainDrawerScreenProps } from '@/navigation/types';
+import { ModuleHomeScreen } from '@/components/module/ModuleHomeScreen';
+import { COSTING_HOME } from './costingConfig';
 
-type Props = MainDrawerScreenProps<'Costing'>;
-
-/**
- * Phân hệ: Giá thành
- * TODO: bố trí nghiệp vụ vào đây (danh sách chứng từ, bộ lọc, chi tiết...).
- */
-export const CostingScreen: React.FC<Props> = () => {
-  return <ModulePlaceholder icon={Calculator} />;
-};
+/** Phân hệ: Giá thành — giao diện dùng chung, chỉ khác cấu hình */
+const CostingScreen: React.FC = () => (
+  <ModuleHomeScreen config={COSTING_HOME} />
+);
 
 export default CostingScreen;

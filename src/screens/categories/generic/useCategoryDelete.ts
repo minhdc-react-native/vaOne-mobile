@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
-import { Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { appAlert, errorText } from '@/components/common/appAlert';
 import { usePermissions } from '@/permissions/usePermissions';
 import { useDeleteCategory } from '@/services/categoryService';
 import type { CategoryConfig, CategoryItem } from '@/types/category';
@@ -27,17 +27,17 @@ export const useCategoryDelete = (config: CategoryConfig) => {
   const confirmDelete = useCallback(
     (item: CategoryItem, onDeleted?: () => void) => {
       if (!canDelete) {
-        Alert.alert(t('permissions.denied'), t('permissions.deniedAction'));
+        appAlert.warning(t('permissions.denied'), t('permissions.deniedAction'));
         return;
       }
       if (item.children?.length) {
-        Alert.alert(
+        appAlert.warning(
           t('categories.delete.failed'),
           t('categories.delete.hasChildren'),
         );
         return;
       }
-      Alert.alert(
+      appAlert.alert(
         t('categories.delete.title'),
         t('categories.delete.confirm', {
           label: categoryItemLabel(config, item),
@@ -48,17 +48,13 @@ export const useCategoryDelete = (config: CategoryConfig) => {
           {
             text: t('categories.actions.delete'),
             style: 'destructive',
-            onPress: () =>
-              mutation.mutate(item, {
-                onSuccess: () => onDeleted?.(),
-                onError: e =>
-                  Alert.alert(
-                    t('categories.delete.failed'),
-                    e instanceof Error && e.message
-                      ? e.message
-                      : t('common.loadError'),
-                  ),
+            // Giữ hộp thoại (nút xoay) đến khi server trả lời
+            onPressAsync: () =>
+              mutation.mutateAsync(item).catch(e => {
+                appAlert.error(t('categories.delete.failed'), errorText(e, t('common.loadError')));
+                throw e;
               }),
+            onPress: onDeleted,
           },
         ],
       );

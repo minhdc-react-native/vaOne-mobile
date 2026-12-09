@@ -7,14 +7,14 @@ import { countOrders } from './orderService';
 import { buildDocumentFilters } from './documentFilters';
 import { voucherService } from './voucherService';
 
-const countVouchers = (code: string, period: TimeRangeKey) =>
+const countVouchers = (code: string, period: TimeRangeKey, year: number) =>
   voucherService
     .getPage({
       start: 0,
       count: 1,
       quickSearch: '',
       filterConditions: buildDocumentFilters(
-        { voucherCode: code, period },
+        { voucherCode: code, period, year },
         'voucherDate',
       ),
       sorterConditions: [],
@@ -25,22 +25,26 @@ const countVouchers = (code: string, period: TimeRangeKey) =>
  * Số chứng từ trong kỳ của nhiều mã (voucher và order lẫn nhau) cho ô nghiệp vụ
  * trên màn tổng quan phân hệ. Mỗi mã 1 request nhỏ (count = 1, chỉ lấy total).
  */
-export const useDocumentCounts = (codes: string[], period: TimeRangeKey) => {
+export const useDocumentCounts = (
+  codes: string[],
+  period: TimeRangeKey,
+  year: number,
+) => {
   const orgId = useAuthStore(s => s.selectedOrgUnit?.id ?? null);
   return useQueries({
     queries: codes.map(code => ({
-      queryKey: ['document-count', orgId, code, period],
+      queryKey: ['document-count', orgId, code, period, year],
       queryFn: () => {
         const type = getDocumentType(code);
         switch (type?.kind) {
           case 'order':
-            return countOrders(code, period);
+            return countOrders(code, period, year);
           case 'assetVoucher':
-            return countAssetVouchers(code, period);
+            return countAssetVouchers(code, period, year);
           case 'asset':
-            return countAssets(type.assetType ?? 1, period);
+            return countAssets(type.assetType ?? 1, period, year);
           default:
-            return countVouchers(code, period);
+            return countVouchers(code, period, year);
         }
       },
       enabled: !!orgId,

@@ -1,16 +1,8 @@
 import React from 'react';
-import { Landmark } from '@/theme/icons';
-import { ModulePlaceholder } from '@/components/ModulePlaceholder';
-import type { MainDrawerScreenProps } from '@/navigation/types';
+import { ModuleHomeScreen } from '@/components/module/ModuleHomeScreen';
+import { TAX_HOME } from './taxConfig';
 
-type Props = MainDrawerScreenProps<'Tax'>;
-
-/**
- * Phân hệ: Thuế
- * TODO: bố trí nghiệp vụ vào đây (danh sách chứng từ, bộ lọc, chi tiết...).
- */
-export const TaxScreen: React.FC<Props> = () => {
-  return <ModulePlaceholder icon={Landmark} />;
-};
+/** Phân hệ: Thuế — giao diện dùng chung, chỉ khác cấu hình */
+const TaxScreen: React.FC = () => <ModuleHomeScreen config={TAX_HOME} />;
 
 export default TaxScreen;

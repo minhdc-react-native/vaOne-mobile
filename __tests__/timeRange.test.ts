@@ -1,4 +1,4 @@
-import { getTimeRange } from '../src/utils/timeRange';
+import { getTimeRange, yearOptions } from '../src/utils/timeRange';
 
 // Thứ Năm 03/12/2026
 const now = new Date(2026, 11, 3);
@@ -51,4 +51,31 @@ test('kỳ tổng hợp, kể cả khi lùi qua năm trước', () => {
     to: '2026-12-31',
   });
   expect(r('all')).toBeNull();
+});
+
+test('getTimeRange theo năm được chọn (ngày/tháng lấy từ now)', () => {
+  expect(getTimeRange('this_month', now, 2024)).toEqual({
+    from: '2024-12-01',
+    to: '2024-12-31',
+  });
+  expect(getTimeRange('this_year', now, 2025)).toEqual({
+    from: '2025-01-01',
+    to: '2025-12-31',
+  });
+  expect(getTimeRange('q2', now, 2025)).toEqual({
+    from: '2025-04-01',
+    to: '2025-06-30',
+  });
+});
+
+test('yearOptions: từ năm startDate đến năm hiện tại, mới nhất trước', () => {
+  expect(yearOptions('2023-06-15T00:00:00', now)).toEqual([
+    2026, 2025, 2024, 2023,
+  ]);
+  expect(yearOptions('2026-01-01', now)).toEqual([2026]);
+  // Ngày sau năm hiện tại hoặc không có -> chỉ năm hiện tại
+  expect(yearOptions('2030-01-01', now)).toEqual([2026]);
+  expect(yearOptions(null, now)).toEqual([2026]);
+  expect(yearOptions(undefined, now)).toEqual([2026]);
+  expect(yearOptions('không hợp lệ', now)).toEqual([2026]);
 });

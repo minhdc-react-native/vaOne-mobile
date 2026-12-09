@@ -10,7 +10,13 @@ import {
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Inbox, Search } from '@/theme/icons';
-import { AppButton, Chip, EmptyState } from '@/components/common';
+import {
+  AppButton,
+  Chip,
+  closeOpenSwipeRow,
+  EmptyState,
+  useSwipeActions,
+} from '@/components/common';
 import { colors, radius, spacing } from '@/theme';
 import type { CategoryScreenProps } from '@/navigation/types';
 import { useDebounced } from '@/screens/documents/components/DocumentListView';
@@ -37,7 +43,7 @@ const STATUS_FILTERS: CategoryStatusFilter[] = ['all', 'active', 'inactive'];
  * Danh sách danh mục dùng chung (web: features/categories/<tên>/<tên>Page.tsx).
  * - tree: tải cả cây 1 lần, thụt lề theo cấp, tìm / lọc tại máy (tức thì)
  * - page: tìm trên server (quickSearch), lọc trạng thái, tải thêm khi cuộn
- * Chạm: xem chi tiết. Nhấn giữ: xóa (nếu có quyền).
+ * Chạm: xem chi tiết. Vuốt trái: Xem / Xóa (Xóa nếu có quyền).
  */
 const CategoryListScreen: React.FC<Props> = ({ navigation, config }) => {
   const { t } = useTranslation();
@@ -82,10 +88,14 @@ const CategoryListScreen: React.FC<Props> = ({ navigation, config }) => {
     [config, navigation],
   );
 
-  const onLongPress = useCallback(
+  const deleteItem = useCallback(
     (item: CategoryItem) => confirmDelete(item),
     [confirmDelete],
   );
+  const actions = useSwipeActions({
+    view: openDetail,
+    remove: canDelete ? deleteItem : undefined,
+  });
 
   const renderItem: ListRenderItem<CategoryTreeRow> = useCallback(
     ({ item: row }) => (
@@ -96,10 +106,10 @@ const CategoryListScreen: React.FC<Props> = ({ navigation, config }) => {
         hasChildren={row.hasChildren}
         deleting={deletingId === row.item.id}
         onPress={openDetail}
-        onLongPress={canDelete ? onLongPress : undefined}
+        actions={actions}
       />
     ),
-    [canDelete, config, deletingId, indent, onLongPress, openDetail],
+    [actions, config, deletingId, indent, openDetail],
   );
 
   const renderEmpty = () => {
@@ -165,6 +175,9 @@ const CategoryListScreen: React.FC<Props> = ({ navigation, config }) => {
               onPress={() => setStatus(s)}
             />
           ))}
+        </View>
+        <View style={styles.statusRow}>
+          <Text style={styles.hint}>{t('categories.swipeHint')}</Text>
           <View style={styles.flex} />
           {!query.isLoading && !query.isError ? (
             <Text style={styles.total}>
@@ -172,9 +185,6 @@ const CategoryListScreen: React.FC<Props> = ({ navigation, config }) => {
             </Text>
           ) : null}
         </View>
-        {canDelete ? (
-          <Text style={styles.hint}>{t('categories.longPressHint')}</Text>
-        ) : null}
       </View>
 
       <FlatList
@@ -195,6 +205,7 @@ const CategoryListScreen: React.FC<Props> = ({ navigation, config }) => {
         onEndReached={onEndReached}
         onEndReachedThreshold={0.4}
         keyboardDismissMode="on-drag"
+        onScrollBeginDrag={closeOpenSwipeRow}
         keyboardShouldPersistTaps="handled"
         initialNumToRender={20}
         windowSize={11}

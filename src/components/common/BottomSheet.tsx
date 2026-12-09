@@ -1,9 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated,
   DimensionValue,
   Easing,
+  LayoutChangeEvent,
   Modal,
+  PanResponder,
   Pressable,
   StyleSheet,
   Text,
@@ -14,10 +16,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { X } from '@/theme/icons';
 import { colors, radius, spacing } from '@/theme';
+import { YearSelect } from './YearSelect';
 
 interface Props {
   visible: boolean;
   onClose: () => void;
+  withYearSelect?: boolean;
   title?: string;
   /** Chiều cao tối đa của bảng (mặc định 70% màn hình) */
   maxHeight?: DimensionValue;
@@ -26,6 +30,10 @@ interface Props {
 
 const OPEN_MS = 260;
 const CLOSE_MS = 200;
+/** Kéo quá tỉ lệ này của chiều cao bảng thì đóng */
+const CLOSE_RATIO = 0.3;
+/** Vuốt nhanh hơn (px/ms) thì đóng dù kéo chưa xa */
+const CLOSE_VELOCITY = 0.5;
 
 /**
  * Bảng trượt từ dưới lên, dùng chung cho các modal chọn / lọc.
@@ -33,10 +41,14 @@ const CLOSE_MS = 200;
  * Không dùng `animationType="slide"` của Modal vì nó trượt cả lớp nền mờ.
  * Ở đây nền mờ phủ toàn màn hình hiện dần tại chỗ, chỉ phần bảng trượt lên;
  * khi đóng chạy ngược lại rồi mới gỡ Modal.
+ *
+ * Kéo thanh kéo / tiêu đề xuống để đóng (vùng danh sách bên dưới vẫn cuộn
+ * bình thường); buông tay khi chưa đủ xa thì bảng bật về chỗ cũ.
  */
 export const BottomSheet: React.FC<Props> = ({
   visible,
   onClose,
+  withYearSelect,
   title,
   maxHeight = '70%',
   children,
@@ -45,10 +57,16 @@ export const BottomSheet: React.FC<Props> = ({
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const progress = useRef(new Animated.Value(0)).current;
+  const dragY = useRef(new Animated.Value(0)).current;
   const [mounted, setMounted] = useState(visible);
+  const [sheetHeight, setSheetHeight] = useState(0);
+  const sheetHeightRef = useRef(0);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (visible) {
+      dragY.setValue(0);
       setMounted(true);
       Animated.timing(progress, {
         toValue: 1,
@@ -64,12 +82,64 @@ export const BottomSheet: React.FC<Props> = ({
         useNativeDriver: true,
       }).start(({ finished }) => finished && setMounted(false));
     }
-  }, [visible, progress]);
+  }, [visible, progress, dragY]);
 
-  const translateY = progress.interpolate({
-    inputRange: [0, 1],
-    outputRange: [height, 0],
-  });
+  const panResponder = useMemo(() => {
+    const springBack = () =>
+      Animated.spring(dragY, {
+        toValue: 0,
+        bounciness: 0,
+        speed: 20,
+        useNativeDriver: false,
+      }).start();
+    // Chỉ nhận khi kéo dọc rõ ràng: chạm (tap) vẫn tới nút đóng trong tiêu đề
+    const isVerticalDrag = (dx: number, dy: number) =>
+      Math.abs(dy) > 4 && Math.abs(dy) > Math.abs(dx);
+    return PanResponder.create({
+      // Nhận ngay khi chạm vùng trống của thanh kéo / tiêu đề (nút X là con
+      // nên vẫn được ưu tiên nhận chạm của nó)
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: (_, g) => isVerticalDrag(g.dx, g.dy),
+      onMoveShouldSetPanResponderCapture: (_, g) => isVerticalDrag(g.dx, g.dy),
+      onPanResponderGrant: () => dragY.stopAnimation(),
+      onPanResponderMove: (_, g) => dragY.setValue(Math.max(0, g.dy)),
+      onPanResponderRelease: (_, g) => {
+        const limit = sheetHeightRef.current * CLOSE_RATIO;
+        if (g.dy > 0 && (g.dy > limit || g.vy > CLOSE_VELOCITY)) {
+          // Giữ nguyên dragY: hiệu ứng đóng trượt tiếp từ vị trí đang kéo
+          onCloseRef.current();
+        } else {
+          springBack();
+        }
+      },
+      onPanResponderTerminate: springBack,
+      onPanResponderTerminationRequest: () => false,
+    });
+  }, [dragY]);
+
+  const onSheetLayout = (e: LayoutChangeEvent) => {
+    sheetHeightRef.current = e.nativeEvent.layout.height;
+    setSheetHeight(e.nativeEvent.layout.height);
+  };
+
+  // Lớp ngoài: trượt mở / đóng (native driver). Lớp trong: quãng kéo tay
+  // (JS driver — setValue liên tục theo ngón tay). Tách 2 lớp để không trộn
+  // node native với node JS trong cùng một phép tính.
+  const openY = useMemo(
+    () =>
+      progress.interpolate({ inputRange: [0, 1], outputRange: [height, 0] }),
+    [progress, height],
+  );
+  // Nền mờ nhạt dần theo quãng kéo (lồng trong lớp mờ theo progress)
+  const dragFade = useMemo(
+    () =>
+      dragY.interpolate({
+        inputRange: [0, Math.max(sheetHeight, 1)],
+        outputRange: [1, 0],
+        extrapolate: 'clamp',
+      }),
+    [dragY, sheetHeight],
+  );
 
   return (
     <Modal
@@ -82,41 +152,53 @@ export const BottomSheet: React.FC<Props> = ({
     >
       <View style={styles.root}>
         <Animated.View style={[styles.backdrop, { opacity: progress }]}>
-          <Pressable
-            style={StyleSheet.absoluteFill}
-            onPress={onClose}
-            accessibilityRole="button"
-            accessibilityLabel={t('common.close')}
-          />
+          <Animated.View style={[styles.fill, { opacity: dragFade }]}>
+            <Pressable
+              style={StyleSheet.absoluteFill}
+              onPress={onClose}
+              accessibilityRole="button"
+              accessibilityLabel={t('common.close')}
+            />
+          </Animated.View>
         </Animated.View>
 
         <Animated.View
-          style={[
-            styles.sheet,
-            {
-              maxHeight,
-              paddingBottom: insets.bottom + spacing.sm,
-              transform: [{ translateY }],
-            },
-          ]}
+          style={{ maxHeight, transform: [{ translateY: openY }] }}
         >
-          <View style={styles.handle} />
-          {title ? (
-            <View style={styles.header}>
-              <Text style={styles.title} numberOfLines={1}>
-                {title}
-              </Text>
-              <Pressable
-                onPress={onClose}
-                hitSlop={10}
-                accessibilityRole="button"
-                accessibilityLabel={t('common.close')}
-              >
-                <X size={22} color={colors.textSecondary} />
-              </Pressable>
+          <Animated.View
+            onLayout={onSheetLayout}
+            style={[
+              styles.sheet,
+              {
+                paddingBottom: insets.bottom + spacing.sm,
+                transform: [{ translateY: dragY }],
+              },
+            ]}
+          >
+            <View
+              {...panResponder.panHandlers}
+              style={title ? styles.dragArea : styles.dragAreaNoTitle}
+            >
+              <View style={styles.handle} />
+              {title ? (
+                <View style={styles.header}>
+                  <Text style={styles.title} numberOfLines={1}>
+                    {title}
+                  </Text>
+                  {withYearSelect && <YearSelect />}
+                  <Pressable
+                    onPress={onClose}
+                    hitSlop={10}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('common.close')}
+                  >
+                    <X size={22} color={colors.textSecondary} />
+                  </Pressable>
+                </View>
+              ) : null}
             </View>
-          ) : null}
-          {children}
+            {children}
+          </Animated.View>
         </Animated.View>
       </View>
     </Modal>
@@ -131,9 +213,10 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    backgroundColor: 'rgba(0,0,0,0.45)',
   },
+  fill: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)' },
   sheet: {
+    flexShrink: 1,
     backgroundColor: colors.surface,
     borderTopLeftRadius: radius.lg,
     borderTopRightRadius: radius.lg,
@@ -144,8 +227,10 @@ const styles = StyleSheet.create({
     height: 4,
     borderRadius: 2,
     backgroundColor: colors.border,
-    marginTop: spacing.sm,
   },
+  // Vùng kéo: thanh kéo + tiêu đề; đệm thêm để dễ chạm khi không có tiêu đề
+  dragArea: { paddingTop: spacing.sm },
+  dragAreaNoTitle: { paddingTop: spacing.sm, paddingBottom: spacing.sm },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

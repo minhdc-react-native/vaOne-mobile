@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { Calendar, Check, ChevronDown } from '@/theme/icons';
 import { colors, radius, spacing } from '@/theme';
 import { formatDate } from '@/utils/format';
+import { useSelectedYear } from '@/store/periodStore';
 import {
   currentMonthKey,
   currentQuarterKey,
@@ -35,6 +36,7 @@ interface Props {
  * Combo chọn kỳ thời gian (web: TimeRange).
  * Ô chọn hiển thị kỳ + khoảng ngày; chạm mở bảng chọn chia nhóm:
  * Ngày & tuần, 12 tháng, 4 quý, Kỳ tổng hợp.
+ * Khoảng ngày theo năm làm việc chung (`useSelectedYear`).
  */
 export const TimeRangeSelect: React.FC<Props> = ({
   value,
@@ -45,7 +47,8 @@ export const TimeRangeSelect: React.FC<Props> = ({
 }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const range = getTimeRange(value);
+  const year = useSelectedYear();
+  const range = getTimeRange(value, new Date(), year);
 
   // Tính 1 lần khi mở để đánh dấu tháng / quý hiện tại
   const current = useMemo(
@@ -88,40 +91,41 @@ export const TimeRangeSelect: React.FC<Props> = ({
     );
   };
 
+  const timeField = (
+    <Pressable
+      onPress={() => setOpen(true)}
+      style={({ pressed }) => [styles.field, pressed && styles.fieldPressed]}
+      accessibilityRole="button"
+      accessibilityLabel={t('timeRange.label')}
+    >
+      <View style={styles.fieldIcon}>
+        <Calendar size={18} color={colors.primary} />
+      </View>
+      <View style={styles.flex}>
+        <Text style={styles.fieldLabel}>{t('timeRange.label')}</Text>
+        <Text style={styles.fieldValue} numberOfLines={1}>
+          {t(`timeRange.options.${value}`)}
+          <Text style={styles.fieldRange}>
+            {'  '}
+            {range
+              ? `${formatDate(range.from)} – ${formatDate(range.to)}`
+              : t('timeRange.allDesc')}
+          </Text>
+        </Text>
+      </View>
+      <ChevronDown size={20} color={colors.textSecondary} />
+    </Pressable>
+  );
+
   return (
     <>
-      <Pressable
-        onPress={() => setOpen(true)}
-        style={({ pressed }) => [
-          styles.field,
-          pressed && styles.fieldPressed,
-          style,
-        ]}
-        accessibilityRole="button"
-        accessibilityLabel={t('timeRange.label')}
-      >
-        <View style={styles.fieldIcon}>
-          <Calendar size={18} color={colors.primary} />
-        </View>
-        <View style={styles.flex}>
-          <Text style={styles.fieldLabel}>{t('timeRange.label')}</Text>
-          <Text style={styles.fieldValue} numberOfLines={1}>
-            {t(`timeRange.options.${value}`)}
-            <Text style={styles.fieldRange}>
-              {'  '}
-              {range
-                ? `${formatDate(range.from)} – ${formatDate(range.to)}`
-                : t('timeRange.allDesc')}
-            </Text>
-          </Text>
-        </View>
-        <ChevronDown size={20} color={colors.textSecondary} />
-      </Pressable>
+      <View style={style}>{timeField}</View>
 
       <BottomSheet
         visible={open}
         onClose={() => setOpen(false)}
         title={t('timeRange.select')}
+        withYearSelect={true}
         maxHeight="85%"
       >
         <ScrollView contentContainerStyle={styles.sheetContent}>
