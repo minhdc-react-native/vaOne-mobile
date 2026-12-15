@@ -7,18 +7,6 @@ export const SUPPORTED_LANGUAGES = ['vi', 'en'] as const;
 export type AppLanguage = (typeof SUPPORTED_LANGUAGES)[number];
 export const DEFAULT_LANGUAGE: AppLanguage = 'vi';
 
-/** Ngôn ngữ của thiết bị nếu được hỗ trợ, ngược lại dùng tiếng Việt */
-export const getDeviceLanguage = (): AppLanguage => {
-  let code = '';
-  try {
-    // Hermes hỗ trợ Intl -> không cần thư viện native react-native-localize
-    code = Intl.DateTimeFormat().resolvedOptions().locale.split('-')[0];
-  } catch {}
-  return (SUPPORTED_LANGUAGES as readonly string[]).includes(code ?? '')
-    ? (code as AppLanguage)
-    : DEFAULT_LANGUAGE;
-};
-
 i18n.use(initReactI18next).init({
   resources: {
     vi: { translation: vi },

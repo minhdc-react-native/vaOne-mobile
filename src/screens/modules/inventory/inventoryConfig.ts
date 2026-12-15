@@ -42,10 +42,8 @@ export const INVENTORY_FLOW: FlowNode[] = [
     tint: colors.infoLight,
     codes: ['PNH', 'PNK', 'NXT', 'NKH'],
   },
-  // Cột 3
-  { id: 'node5', kind: 'document', code: 'PDC' },
   {
-    id: 'node6',
+    id: 'node5',
     kind: 'tool',
     titleKey: 'inventory.flow.costing',
     icon: Calculator,
@@ -54,6 +52,8 @@ export const INVENTORY_FLOW: FlowNode[] = [
     permission: PERMISSIONS.InventoryCostCalculate,
     route: 'InventoryCost',
   },
+  // Cột 3
+  { id: 'node6', kind: 'document', code: 'PDC' },
   // Cột 4
   {
     id: 'node7',

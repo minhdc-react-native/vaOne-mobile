@@ -59,7 +59,7 @@ export const CategoryRow = memo<Props>(
       .filter(Boolean);
 
     return (
-      <SwipeableRow item={item} actions={actions} enabled={!deleting}>
+      <SwipeableRow item={item} actions={actions} enabled={!deleting} hiddenText={config.hiddenTextAction}>
         <Pressable
           onPress={() => onPress(item)}
           disabled={deleting}

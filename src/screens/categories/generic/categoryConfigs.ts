@@ -221,6 +221,7 @@ const CONFIGS: CategoryConfig[] = [
       { key: 'code', label: 'categories.fields.unitCode' },
       { key: 'note' },
     ],
+    hiddenTextAction: true
   },
   {
     id: 'warehouse',

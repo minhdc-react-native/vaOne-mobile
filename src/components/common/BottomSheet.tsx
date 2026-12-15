@@ -36,6 +36,24 @@ const CLOSE_RATIO = 0.3;
 const CLOSE_VELOCITY = 0.5;
 
 /**
+ * Các bảng đang mở, bảng mở sau ở cuối. Chỉ bảng trên cùng nhận cử chỉ kéo.
+ *
+ * Cần vì Modal chỉ tách lớp native, còn hệ thống nhận chạm (responder) của JS đi
+ * theo cây React: bảng con mở từ trong bảng cha (VD `YearSelect` đặt ở tiêu đề)
+ * vẫn là con của vùng kéo bảng cha → bảng cha giành cú kéo ở pha capture (kể cả
+ * khi đang cuộn danh sách trong bảng con) và bị kéo đóng theo.
+ */
+const openSheets: number[] = [];
+let nextSheetId = 1;
+const isTopSheet = (id: number) => openSheets[openSheets.length - 1] === id;
+const removeSheet = (id: number) => {
+  const i = openSheets.indexOf(id);
+  if (i >= 0) {
+    openSheets.splice(i, 1);
+  }
+};
+
+/**
  * Bảng trượt từ dưới lên, dùng chung cho các modal chọn / lọc.
  *
  * Không dùng `animationType="slide"` của Modal vì nó trượt cả lớp nền mờ.
@@ -63,6 +81,19 @@ export const BottomSheet: React.FC<Props> = ({
   const sheetHeightRef = useRef(0);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  const sheetId = useRef(0);
+  if (!sheetId.current) {
+    sheetId.current = nextSheetId++;
+  }
+
+  // Đang mở → lên đầu ngăn xếp; bắt đầu đóng / gỡ → nhường bảng bên dưới
+  useEffect(() => {
+    const id = sheetId.current;
+    if (visible) {
+      openSheets.push(id);
+    }
+    return () => removeSheet(id);
+  }, [visible]);
 
   useEffect(() => {
     if (visible) {
@@ -94,11 +125,13 @@ export const BottomSheet: React.FC<Props> = ({
       }).start();
     // Chỉ nhận khi kéo dọc rõ ràng: chạm (tap) vẫn tới nút đóng trong tiêu đề
     const isVerticalDrag = (dx: number, dy: number) =>
-      Math.abs(dy) > 4 && Math.abs(dy) > Math.abs(dx);
+      isTopSheet(sheetId.current) &&
+      Math.abs(dy) > 4 &&
+      Math.abs(dy) > Math.abs(dx);
     return PanResponder.create({
       // Nhận ngay khi chạm vùng trống của thanh kéo / tiêu đề (nút X là con
       // nên vẫn được ưu tiên nhận chạm của nó)
-      onStartShouldSetPanResponder: () => true,
+      onStartShouldSetPanResponder: () => isTopSheet(sheetId.current),
       onMoveShouldSetPanResponder: (_, g) => isVerticalDrag(g.dx, g.dy),
       onMoveShouldSetPanResponderCapture: (_, g) => isVerticalDrag(g.dx, g.dy),
       onPanResponderGrant: () => dragY.stopAnimation(),

@@ -41,6 +41,7 @@ interface Props<T> {
   /** Style khung ngoài (margin, bo góc — khung luôn `overflow: hidden`) */
   style?: StyleProp<ViewStyle>;
   children: React.ReactNode;
+  hiddenText?: boolean
 }
 
 /**
@@ -54,6 +55,7 @@ export function SwipeableRow<T>({
   enabled = true,
   style,
   children,
+  hiddenText,
 }: Props<T>) {
   const ref = useRef<SwipeableMethods>(null);
 
@@ -102,23 +104,23 @@ export function SwipeableRow<T>({
                 styles.action,
                 { backgroundColor: a.color },
                 i === 0 &&
-                  inset > 0 && {
-                    width: ACTION_WIDTH + inset,
-                    paddingLeft: inset,
-                  },
+                inset > 0 && {
+                  width: ACTION_WIDTH + inset,
+                  paddingLeft: inset,
+                },
                 pressed && styles.pressed,
               ]}
             >
               <Icon size={20} color={colors.textOnPrimary} />
-              <Text style={styles.label} numberOfLines={1}>
+              {!hiddenText && <Text style={styles.label} numberOfLines={1}>
                 {a.label}
-              </Text>
+              </Text>}
             </Pressable>
           );
         })}
       </View>
     ),
-    [actions, inset, item],
+    [actions, inset, item, hiddenText],
   );
 
   if (!actions.length) {

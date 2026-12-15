@@ -129,9 +129,9 @@ export const ModuleHomeScreen: React.FC<{ config: ModuleHomeConfig }> = ({
   const openTool = (node: Extract<FlowNode, { kind: 'tool' }>) =>
     node.route
       ? (navigation as unknown as NavigationProp<ParamListBase>).navigate(
-          node.route,
-          node.routeParams,
-        )
+        node.route,
+        node.routeParams,
+      )
       : comingSoon(node.titleKey);
 
   const openList = (code: string) =>
@@ -141,9 +141,9 @@ export const ModuleHomeScreen: React.FC<{ config: ModuleHomeConfig }> = ({
     const target = reportRoute(link.id, link.filter);
     return target
       ? (navigation as unknown as NavigationProp<ParamListBase>).navigate(
-          target.name,
-          target.params,
-        )
+        target.name,
+        target.params,
+      )
       : comingSoon(link.titleKey);
   };
 

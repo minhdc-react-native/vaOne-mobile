@@ -159,8 +159,14 @@ export function DocumentListView<T>(p: Props<T>) {
         }
         onEndReachedThreshold={0.4}
         ListFooterComponent={
-          p.isFetchingNextPage ? (
-            <ActivityIndicator color={colors.primary} style={styles.more} />
+          // Giữ chiều cao footer cố định khi còn trang: spinner hiện/ẩn không
+          // làm co giãn nội dung (gây nháy lúc nảy ở đáy danh sách)
+          p.hasNextPage || p.isFetchingNextPage ? (
+            <View style={styles.more}>
+              {p.isFetchingNextPage ? (
+                <ActivityIndicator color={colors.primary} />
+              ) : null}
+            </View>
           ) : undefined
         }
         refreshControl={
@@ -174,8 +180,11 @@ export function DocumentListView<T>(p: Props<T>) {
         keyboardDismissMode="on-drag"
         onScrollBeginDrag={closeOpenSwipeRow}
         initialNumToRender={10}
-        windowSize={9}
-        removeClippedSubviews
+        // windowSize ≥ 15: với 9, khi nảy ở cuối danh sách SectionList liên tục
+        // gỡ / dựng lại các dòng ngoài cửa sổ (dòng có SwipeableRow, sticky
+        // header tính lại vị trí) → nháy. Cùng lý do: không bật
+        // removeClippedSubviews (iOS + sticky header).
+        windowSize={15}
       />
     </View>
   );
@@ -245,5 +254,5 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xxl,
   },
   error: { color: colors.danger, textAlign: 'center', fontSize: 14 },
-  more: { marginVertical: spacing.lg },
+  more: { height: 56, alignItems: 'center', justifyContent: 'center' },
 });

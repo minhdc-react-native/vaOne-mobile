@@ -479,7 +479,7 @@
       "department": "Bộ phận",
       "currency": "Loại tiền",
       "expense": "Khoản mục CP",
-      "cashFlow": "Lưu chuyển tiền",
+      "cashFlow": "Mục thu/chi",
       "cashFlowType": "Loại",
       "cashIn": "Thu",
       "cashOut": "Chi",

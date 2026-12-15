@@ -79,19 +79,37 @@ const CashOutExchangeScreen: React.FC<Props> = ({ navigation }) => {
 
   // TK lãi / lỗ mặc định từ tham số "Bù trừ đối tượng" (web: useGetPartnerSettlement)
   useEffect(() => {
-    const s = settings.data;
-    if (s?.gainAccountCode) {
-      setGain(
-        g =>
-          g ?? { id: s.gainAccountCode!, code: s.gainAccountCode!, name: '' },
-      );
+    const gainCode = settings.data?.gainAccountCode;
+    const lossCode = settings.data?.lossAccountCode;
+    if (!gainCode && !lossCode) {
+      return;
     }
-    if (s?.lossAccountCode) {
-      setLoss(
-        l =>
-          l ?? { id: s.lossAccountCode!, code: s.lossAccountCode!, name: '' },
-      );
+    // Hiện mã ngay, tên điền sau khi tra cây tài khoản
+    if (gainCode) {
+      setGain(g => g ?? { id: gainCode, code: gainCode, name: '' });
     }
+    if (lossCode) {
+      setLoss(l => l ?? { id: lossCode, code: lossCode, name: '' });
+    }
+    let alive = true;
+    // Tra theo chính mã mặc định (có thể không thuộc 515 / 635), 1 lần gọi cho cả hai
+    accountLookup([gainCode, lossCode].filter((c): c is string => !!c))('', 0)
+      .then(({ data }) => {
+        if (!alive) {
+          return;
+        }
+        // Chỉ điền tên khi người dùng chưa chọn tài khoản khác
+        const withName = (cur: SelectItem | null, code?: string | null) => {
+          const found = code && data.find(a => a.code === code);
+          return found && cur?.code === code && !cur.name ? found : cur;
+        };
+        setGain(g => withName(g, gainCode));
+        setLoss(l => withName(l, lossCode));
+      })
+      .catch(() => {}); // lỗi tra cứu: giữ nguyên hiển thị mã
+    return () => {
+      alive = false;
+    };
   }, [settings.data]);
 
   const handleError = useCallback((e: Error) => {

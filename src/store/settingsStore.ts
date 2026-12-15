@@ -1,13 +1,13 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import i18n, { AppLanguage, getDeviceLanguage } from '@/i18n';
+import i18n, { AppLanguage, DEFAULT_LANGUAGE } from '@/i18n';
 import { STORAGE_KEYS } from '@/constants/storageKeys';
 import { zustandStorage } from './storage';
 
 interface SettingsState {
   language: AppLanguage | null;
   setLanguage: (lang: AppLanguage) => void;
-  /** Áp dụng ngôn ngữ đã lưu (hoặc ngôn ngữ thiết bị) cho i18n */
+  /** Áp dụng ngôn ngữ đã lưu cho i18n; chưa chọn bao giờ → tiếng Việt */
   applyLanguage: () => Promise<void>;
 }
 
@@ -20,7 +20,7 @@ export const useSettingsStore = create<SettingsState>()(
         i18n.changeLanguage(lang);
       },
       applyLanguage: async () => {
-        const lang = get().language ?? getDeviceLanguage();
+        const lang = get().language ?? DEFAULT_LANGUAGE;
         await i18n.changeLanguage(lang);
       },
     }),

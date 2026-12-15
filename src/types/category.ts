@@ -81,4 +81,5 @@ export interface CategoryConfig {
   };
   /** Thông tin chung ở màn chi tiết (theo thứ tự). Không cần khai báo `isActive` */
   fields: CategoryField[];
+  hiddenTextAction?: boolean;
 }
