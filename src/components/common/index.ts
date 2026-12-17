@@ -15,3 +15,5 @@ export * from './ImageGallery';
 export * from './SwipeableRow';
 export * from './appAlert';
 export * from './AppAlertHost';
+export * from './WaveHeader';
+export * from './SegmentedTabs';

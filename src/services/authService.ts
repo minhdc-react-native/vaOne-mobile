@@ -70,6 +70,14 @@ export const authService = {
     };
   },
 
+  /** Nguồn web: authService.changePassword. Thành công thì phải đăng nhập lại (giống web) */
+  changePassword(currentPassword: string, newPassword: string) {
+    return api.post<void>('/api/account/my-profile/change-password', {
+      currentPassword,
+      newPassword,
+    });
+  },
+
   /** Luôn xoá phiên phía app, kể cả khi API logout lỗi (giống web) */
   async logout() {
     try {

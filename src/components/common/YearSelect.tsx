@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
     marginVertical: 2
   },
   optionActive: {
-    borderColor: colors.primary,
+    borderColor: colors.primaryBorder,
     backgroundColor: colors.primaryLight,
   },
   optionText: { fontSize: 15, color: colors.text },

@@ -3,7 +3,6 @@ export const ROUTES = {
   SPLASH: 'Splash',
   LOGIN: 'Login',
   SELECT_COMPANY: 'SelectCompany',
-  SELECT_ORG_UNIT: 'SelectOrgUnit',
   MAIN: 'Main',
 
   // Drawer (11 phân hệ)

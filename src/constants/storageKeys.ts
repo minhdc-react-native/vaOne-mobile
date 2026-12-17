@@ -4,4 +4,5 @@ export const STORAGE_KEYS = {
   PARAM_SYSTEM: 'vaone.paramSystem',
   REPORTS: 'vaone.reports',
   PERIOD: 'vaone.period',
+  SECURITY: 'vaone.security',
 } as const;

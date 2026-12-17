@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { STORAGE_KEYS } from '@/constants/storageKeys';
 import type { Org, OrgUnit, Tenant, TokenState, User } from '@/types/auth';
-import { zustandStorage } from './storage';
+import { secureAuthStorage } from './storage';
 
 /**
  * Phiên đăng nhập — giống features/store/authStore.ts của web:
@@ -14,6 +14,8 @@ interface AuthState {
   tenant: Tenant | null;
   selectedOrg: Org | null;
   selectedOrgUnit: OrgUnit | null;
+  /** ĐVCS dùng gần nhất (giữ cả khi đổi đơn vị / đăng xuất) -> chọn sẵn ở màn chọn đơn vị */
+  lastOrgUnitId: string | null;
   rememberedTaxCode: string;
   rememberedUsername: string;
   /** auth.grantedPolicies từ /api/abp/application-configuration */
@@ -46,6 +48,7 @@ export const useAuthStore = create<AuthState>()(
   persist(
     set => ({
       ...EMPTY_SESSION,
+      lastOrgUnitId: null,
       rememberedTaxCode: '',
       rememberedUsername: '',
       setSession: ({ token, user, tenant }) =>
@@ -60,7 +63,12 @@ export const useAuthStore = create<AuthState>()(
         }),
       setToken: token => set({ token }),
       setSelectedOrg: selectedOrg => set({ selectedOrg }),
-      setSelectedOrgUnit: selectedOrgUnit => set({ selectedOrgUnit }),
+      setSelectedOrgUnit: selectedOrgUnit =>
+        set(
+          selectedOrgUnit
+            ? { selectedOrgUnit, lastOrgUnitId: selectedOrgUnit.id }
+            : { selectedOrgUnit },
+        ),
       setRemembered: (rememberedTaxCode, rememberedUsername) =>
         set({ rememberedTaxCode, rememberedUsername }),
       setGrantedPolicies: (grantedPolicies, permissionsOrgId) =>
@@ -69,7 +77,8 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: STORAGE_KEYS.AUTH,
-      storage: zustandStorage,
+      // token -> Keychain / Keystore, phần còn lại -> AsyncStorage
+      storage: secureAuthStorage,
       version: 2,
       // Dữ liệu phiên bản cũ (mock token) không dùng được -> bỏ, giữ phần ghi nhớ
       migrate: (persisted: any) => ({
@@ -82,6 +91,7 @@ export const useAuthStore = create<AuthState>()(
         tenant: s.tenant,
         selectedOrg: s.selectedOrg,
         selectedOrgUnit: s.selectedOrgUnit,
+        lastOrgUnitId: s.lastOrgUnitId,
         // Lưu lại để mở app là có menu ngay, sau đó tải lại từ server
         grantedPolicies: s.grantedPolicies,
         permissionsOrgId: s.permissionsOrgId,

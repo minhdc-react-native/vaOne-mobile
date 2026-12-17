@@ -18,6 +18,7 @@ import {
   AppLogo,
   AppTextInput,
   LanguageSwitcher,
+  WaveHeader,
 } from '@/components/common';
 import { ApiError } from '@/services/api/client';
 import { APP_VERSION_LABEL } from '@/config/appVersion';
@@ -35,6 +36,13 @@ const notBlank = (key: string) => (v: string) => v.trim().length > 0 || key;
 
 /** Giống web: zPassword(5) trong src/api/schemas/auth.schema.ts */
 const PASSWORD_MIN = 5;
+
+/**
+ * Sóng mép trên (không tính thanh trạng thái). Logo chữ đỏ phải nằm dưới sóng:
+ * `brand.marginTop` đẩy logo xuống dưới điểm thấp nhất của sóng — đổi một
+ * trong hai thì kiểm tra lại.
+ */
+const LOGIN_WAVE_HEIGHT = 96;
 
 /**
  * Luật validate dùng sẵn của react-hook-form (không cần zod).
@@ -116,132 +124,139 @@ const LoginScreen: React.FC = () => {
     msg ? t(msg, { min: PASSWORD_MIN }) : undefined;
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
-        <ScrollView
-          contentContainerStyle={styles.scroll}
-          keyboardShouldPersistTaps="handled"
+    <View style={styles.root}>
+      <WaveHeader height={LOGIN_WAVE_HEIGHT} />
+      <SafeAreaView style={styles.flex} edges={['top', 'bottom']}>
+        <KeyboardAvoidingView
+          style={styles.flex}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
-          <View style={styles.topBar}>
-            <LanguageSwitcher />
-          </View>
-
-          <View style={styles.brand}>
-            <AppLogo width={180} />
-            <Text style={styles.slogan}>{t('common.appSlogan')}</Text>
-          </View>
-
-          <View style={styles.card}>
-            <Text style={styles.title}>{t('login.title')}</Text>
-            <Text style={styles.subtitle}>{t('login.subtitle')}</Text>
-
-            <Controller
-              control={control}
-              name="taxCode"
-              rules={RULES.taxCode}
-              render={({ field: { onChange, onBlur, value } }) => (
-                <AppTextInput
-                  label={t('login.taxCode')}
-                  placeholder={t('login.taxCodePlaceholder')}
-                  icon={Database}
-                  value={value}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  returnKeyType="next"
-                  editable={!loading}
-                  error={errorText(errors.taxCode?.message)}
-                />
-              )}
-            />
-            <Controller
-              control={control}
-              name="username"
-              rules={RULES.username}
-              render={({ field: { onChange, onBlur, value } }) => (
-                <AppTextInput
-                  label={t('login.username')}
-                  placeholder={t('login.usernamePlaceholder')}
-                  icon={Mail}
-                  keyboardType="email-address"
-                  textContentType="username"
-                  autoComplete="username"
-                  value={value}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  returnKeyType="next"
-                  editable={!loading}
-                  error={errorText(errors.username?.message)}
-                />
-              )}
-            />
-            <Controller
-              control={control}
-              name="password"
-              rules={RULES.password}
-              render={({ field: { onChange, onBlur, value } }) => (
-                <AppTextInput
-                  label={t('login.password')}
-                  placeholder={t('login.passwordPlaceholder')}
-                  icon={KeyRound}
-                  isPassword
-                  textContentType="password"
-                  autoComplete="current-password"
-                  editable={!loading}
-                  value={value}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  returnKeyType="done"
-                  onSubmitEditing={() => handleSubmit(onSubmit)()}
-                  error={errorText(errors.password?.message)}
-                />
-              )}
-            />
-
-            <View style={styles.row}>
-              <Pressable
-                style={styles.remember}
-                onPress={() => setRemember(r => !r)}
-                hitSlop={8}
-              >
-                <View style={[styles.checkbox, remember && styles.checkboxOn]}>
-                  {remember ? <Check size={14} color="#fff" /> : null}
-                </View>
-                <Text style={styles.rememberText}>{t('login.remember')}</Text>
-              </Pressable>
-              <Pressable hitSlop={8} onPress={onForgotPassword}>
-                <Text style={styles.link}>{t('login.forgot')}</Text>
-              </Pressable>
+          <ScrollView
+            contentContainerStyle={styles.scroll}
+            keyboardShouldPersistTaps="handled"
+          >
+            <View style={styles.topBar}>
+              <LanguageSwitcher />
             </View>
 
-            {apiError ? <Text style={styles.apiError}>{apiError}</Text> : null}
+            <View style={styles.brand}>
+              <AppLogo width={180} />
+              <Text style={styles.slogan}>{t('common.appSlogan')}</Text>
+            </View>
 
-            <AppButton
-              title={t('login.submit')}
-              loading={loading}
-              onPress={() => handleSubmit(onSubmit)()}
-            />
-          </View>
+            <View style={styles.card}>
+              <Text style={styles.title}>{t('login.title')}</Text>
+              <Text style={styles.subtitle}>{t('login.subtitle')}</Text>
 
-          <Text style={styles.version}>
-            {t('common.version', { version: `vaOne ${APP_VERSION_LABEL}` })}
-          </Text>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+              <Controller
+                control={control}
+                name="taxCode"
+                rules={RULES.taxCode}
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <AppTextInput
+                    label={t('login.taxCode')}
+                    placeholder={t('login.taxCodePlaceholder')}
+                    icon={Database}
+                    value={value}
+                    onChangeText={onChange}
+                    onBlur={onBlur}
+                    returnKeyType="next"
+                    editable={!loading}
+                    error={errorText(errors.taxCode?.message)}
+                  />
+                )}
+              />
+              <Controller
+                control={control}
+                name="username"
+                rules={RULES.username}
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <AppTextInput
+                    label={t('login.username')}
+                    placeholder={t('login.usernamePlaceholder')}
+                    icon={Mail}
+                    keyboardType="email-address"
+                    textContentType="username"
+                    autoComplete="username"
+                    value={value}
+                    onChangeText={onChange}
+                    onBlur={onBlur}
+                    returnKeyType="next"
+                    editable={!loading}
+                    error={errorText(errors.username?.message)}
+                  />
+                )}
+              />
+              <Controller
+                control={control}
+                name="password"
+                rules={RULES.password}
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <AppTextInput
+                    label={t('login.password')}
+                    placeholder={t('login.passwordPlaceholder')}
+                    icon={KeyRound}
+                    isPassword
+                    textContentType="password"
+                    autoComplete="current-password"
+                    editable={!loading}
+                    value={value}
+                    onChangeText={onChange}
+                    onBlur={onBlur}
+                    returnKeyType="done"
+                    onSubmitEditing={() => handleSubmit(onSubmit)()}
+                    error={errorText(errors.password?.message)}
+                  />
+                )}
+              />
+
+              <View style={styles.row}>
+                <Pressable
+                  style={styles.remember}
+                  onPress={() => setRemember(r => !r)}
+                  hitSlop={8}
+                >
+                  <View
+                    style={[styles.checkbox, remember && styles.checkboxOn]}
+                  >
+                    {remember ? <Check size={14} color="#fff" /> : null}
+                  </View>
+                  <Text style={styles.rememberText}>{t('login.remember')}</Text>
+                </Pressable>
+                <Pressable hitSlop={8} onPress={onForgotPassword}>
+                  <Text style={styles.link}>{t('login.forgot')}</Text>
+                </Pressable>
+              </View>
+
+              {apiError ? (
+                <Text style={styles.apiError}>{apiError}</Text>
+              ) : null}
+
+              <AppButton
+                title={t('login.submit')}
+                loading={loading}
+                onPress={() => handleSubmit(onSubmit)()}
+              />
+            </View>
+
+            <Text style={styles.version}>
+              {t('common.version', { version: `vaOne ${APP_VERSION_LABEL}` })}
+            </Text>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.background },
+  root: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   scroll: { flexGrow: 1, padding: spacing.xl },
   topBar: { alignItems: 'flex-end' },
   brand: {
     alignItems: 'center',
-    marginTop: spacing.lg,
+    marginTop: spacing.xxl + spacing.md,
     marginBottom: spacing.xl,
   },
   slogan: { fontSize: 14, color: colors.textSecondary, marginTop: spacing.md },

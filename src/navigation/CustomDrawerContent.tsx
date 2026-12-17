@@ -14,7 +14,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { appAlert } from '@/components/common/appAlert';
-import { ArrowLeftRight, LogOut } from '@/theme/icons';
+import { ArrowLeftRight, LogOut, Settings } from '@/theme/icons';
 import { LanguageSwitcher } from '@/components/common';
 import { MENU_ITEMS } from '@/constants/menu';
 import {
@@ -56,7 +56,7 @@ export const CustomDrawerContent: React.FC<DrawerContentComponentProps> = ({
       },
     ]);
 
-  /** Bỏ ĐVCS đang chọn -> RootNavigator quay về màn Chọn công ty */
+  /** Bỏ ĐVCS đang chọn -> RootNavigator quay về màn Chọn đơn vị làm việc (chọn sẵn ĐVCS vừa dùng) */
   const onSwitchOrgUnit = () => setSelectedOrgUnit(null);
 
   return (
@@ -139,10 +139,27 @@ export const CustomDrawerContent: React.FC<DrawerContentComponentProps> = ({
           <Text style={styles.footerLabel}>{t('common.language')}</Text>
           <LanguageSwitcher />
         </View>
-        <Pressable style={styles.logout} onPress={onLogout}>
-          <LogOut size={18} color={colors.danger} />
-          <Text style={styles.logoutText}>{t('common.logout')}</Text>
-        </Pressable>
+        <View style={styles.row}>
+          <Pressable
+            style={({ pressed }) => [styles.action, pressed && styles.pressed]}
+            onPress={() => {
+              navigation.closeDrawer();
+              navigation.getParent()?.navigate('Settings');
+            }}
+            accessibilityRole="button"
+          >
+            <Settings size={18} color={colors.textSecondary} />
+            <Text style={styles.settingsText}>{t('settings.title')}</Text>
+          </Pressable>
+          <Pressable
+            style={({ pressed }) => [styles.action, pressed && styles.pressed]}
+            onPress={onLogout}
+            accessibilityRole="button"
+          >
+            <LogOut size={18} color={colors.danger} />
+            <Text style={styles.logoutText}>{t('common.logout')}</Text>
+          </Pressable>
+        </View>
       </View>
     </View>
   );
@@ -216,11 +233,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   footerLabel: { fontSize: 14, color: colors.textSecondary },
-  logout: {
+  action: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
     paddingVertical: spacing.sm,
   },
+  pressed: { opacity: 0.6 },
+  settingsText: { color: colors.text, fontSize: 15, fontWeight: '600' },
   logoutText: { color: colors.danger, fontSize: 15, fontWeight: '600' },
 });

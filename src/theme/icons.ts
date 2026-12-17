@@ -34,6 +34,23 @@ export { default as Inbox } from 'lucide-react-native/icons/inbox';
 export { default as Plus } from 'lucide-react-native/icons/plus';
 export { default as Scale } from 'lucide-react-native/icons/scale';
 
+// Dashboard phân hệ
+export { default as Activity } from 'lucide-react-native/icons/activity';
+export { default as FlaskConical } from 'lucide-react-native/icons/flask-conical';
+export { default as Clock } from 'lucide-react-native/icons/clock';
+export { default as Gauge } from 'lucide-react-native/icons/gauge';
+export { default as Repeat } from 'lucide-react-native/icons/repeat';
+export { default as Percent } from 'lucide-react-native/icons/percent';
+export { default as Hourglass } from 'lucide-react-native/icons/hourglass';
+export { default as Users } from 'lucide-react-native/icons/users';
+export { default as CalendarClock } from 'lucide-react-native/icons/calendar-clock';
+export { default as ChartPie } from 'lucide-react-native/icons/chart-pie';
+export { default as ChartSpline } from 'lucide-react-native/icons/chart-spline';
+export { default as PiggyBank } from 'lucide-react-native/icons/piggy-bank';
+export { default as TrendingDown } from 'lucide-react-native/icons/trending-down';
+export { default as TrendingUp } from 'lucide-react-native/icons/trending-up';
+export { default as WalletCards } from 'lucide-react-native/icons/wallet-cards';
+
 // Chung
 export { default as ArrowLeftRight } from 'lucide-react-native/icons/arrow-left-right';
 export { default as Building2 } from 'lucide-react-native/icons/building-2';
@@ -57,6 +74,8 @@ export { default as EyeOff } from 'lucide-react-native/icons/eye-off';
 export { default as Hash } from 'lucide-react-native/icons/hash';
 export { default as Lock } from 'lucide-react-native/icons/lock';
 export { default as LogOut } from 'lucide-react-native/icons/log-out';
+export { default as Settings } from 'lucide-react-native/icons/settings';
+export { default as ShieldCheck } from 'lucide-react-native/icons/shield-check';
 export { default as User } from 'lucide-react-native/icons/user';
 
 // Hộp thoại (AppAlertHost)
@@ -64,6 +83,8 @@ export { default as Info } from 'lucide-react-native/icons/info';
 export { default as CircleCheck } from 'lucide-react-native/icons/circle-check';
 export { default as CircleX } from 'lucide-react-native/icons/circle-x';
 export { default as CircleHelp } from 'lucide-react-native/icons/circle-help';
+// Lỗi nhập liệu (AppTextInput)
+export { default as CircleAlert } from 'lucide-react-native/icons/circle-alert';
 export { default as TriangleAlert } from 'lucide-react-native/icons/triangle-alert';
 export { default as X } from 'lucide-react-native/icons/x';
 
@@ -95,11 +116,9 @@ export { default as PackageCheck } from 'lucide-react-native/icons/package-check
 export { default as Warehouse } from 'lucide-react-native/icons/warehouse';
 
 // Tài sản - công cụ
-export { default as TrendingUp } from 'lucide-react-native/icons/trending-up';
 export { default as SquareMinus } from 'lucide-react-native/icons/square-minus';
 export { default as Hammer } from 'lucide-react-native/icons/hammer';
 export { default as FileChartColumn } from 'lucide-react-native/icons/file-chart-column';
-export { default as TrendingDown } from 'lucide-react-native/icons/trending-down';
 
 // Hình ảnh (danh mục hàng hóa, logo ngân hàng)
 export { default as ImageIcon } from 'lucide-react-native/icons/image';
@@ -108,8 +127,14 @@ export { default as ImageOff } from 'lucide-react-native/icons/image-off';
 // Báo cáo
 export { default as Star } from 'lucide-react-native/icons/star';
 export { default as FileSearch } from 'lucide-react-native/icons/file-search';
-export { default as ChartPie } from 'lucide-react-native/icons/chart-pie';
 export { default as Layers } from 'lucide-react-native/icons/layers';
 export { default as Store } from 'lucide-react-native/icons/store';
 export { default as ShoppingBag } from 'lucide-react-native/icons/shopping-bag';
 export { default as FileBarChart } from 'lucide-react-native/icons/file-bar-chart';
+
+// Bảo mật / khóa ứng dụng
+export { default as ScanFace } from 'lucide-react-native/icons/scan-face';
+export { default as Fingerprint } from 'lucide-react-native/icons/fingerprint-pattern';
+export { default as LockKeyhole } from 'lucide-react-native/icons/lock-keyhole';
+export { default as Key } from 'lucide-react-native/icons/key';
+export { default as RotateCcwKey } from 'lucide-react-native/icons/rotate-ccw-key';

@@ -1,7 +1,14 @@
 import { useSelectedYear } from '@/store/periodStore';
-import React, { useCallback, useMemo, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
-  Pressable,
+  Animated,
+  Easing,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -11,7 +18,12 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { appAlert } from '@/components/common/appAlert';
-import { Card, LinkRow, SectionHeader } from '@/components/common';
+import {
+  Card,
+  LinkRow,
+  SectionHeader,
+  SegmentedTabs,
+} from '@/components/common';
 import { FlowGrid } from './FlowGrid';
 import { filterFlowNodes, flowCodes } from './flowTypes';
 import {
@@ -73,9 +85,11 @@ export type ModuleHomeConfig = { flowTitleKey: string } & (
  * -> Báo cáo -> Danh mục. Mỗi phân hệ chỉ khai báo `ModuleHomeConfig`.
  * Dùng trong stack tạo bởi createModuleStack (có đủ màn dùng chung).
  */
-export const ModuleHomeScreen: React.FC<{ config: ModuleHomeConfig }> = ({
-  config,
-}) => {
+export const ModuleHomeScreen: React.FC<{
+  config: ModuleHomeConfig;
+  /** Dashboard thống kê: thêm tab "Tổng quan" đứng đầu (mặc định mở) */
+  dashboard?: React.ComponentType;
+}> = ({ config, dashboard: Dashboard }) => {
   const navigation =
     useNavigation<NativeStackNavigationProp<SharedStackParamList>>();
   const { t } = useTranslation();
@@ -84,9 +98,49 @@ export const ModuleHomeScreen: React.FC<{ config: ModuleHomeConfig }> = ({
   const { can } = usePermissions();
   const [refreshing, setRefreshing] = useState(false);
   const [tabIndex, setTabIndex] = useState(0);
+  // Có dashboard: tab 0 = "Tổng quan", các tab nghiệp vụ lùi 1
+  const offset = Dashboard ? 1 : 0;
+  const showDashboard = !!Dashboard && tabIndex === 0;
+  const sectionIndex = Math.max(tabIndex - offset, 0);
   const section: ModuleHomeSection = config.tabs
-    ? config.tabs[tabIndex] ?? config.tabs[0]
+    ? config.tabs[sectionIndex] ?? config.tabs[0]
     : config;
+  const tabItems = useMemo(() => {
+    const ops = config.tabs?.map(tab => ({
+      key: tab.key,
+      label: t(tab.titleKey),
+    }));
+    if (!Dashboard) {
+      return ops;
+    }
+    return [
+      { key: 'overview', label: t('cashBank.home.tabOverview') },
+      ...(ops ?? [{ key: 'ops', label: t('cashBank.home.tabOperations') }]),
+    ];
+  }, [Dashboard, config.tabs, t]);
+
+  // Nội dung tab mới hiện dần + trượt nhẹ lên khi đổi tab
+  const contentAnim = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    contentAnim.setValue(0);
+    Animated.timing(contentAnim, {
+      toValue: 1,
+      duration: 220,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  }, [tabIndex, contentAnim]);
+  const contentStyle = {
+    opacity: contentAnim,
+    transform: [
+      {
+        translateY: contentAnim.interpolate({
+          inputRange: [0, 1],
+          outputRange: [8, 0],
+        }),
+      },
+    ],
+  };
 
   // Chỉ giữ mã / nghiệp vụ / danh mục được phép (giống filterNodesByPermission của web)
   const nodes = useMemo(
@@ -129,9 +183,9 @@ export const ModuleHomeScreen: React.FC<{ config: ModuleHomeConfig }> = ({
   const openTool = (node: Extract<FlowNode, { kind: 'tool' }>) =>
     node.route
       ? (navigation as unknown as NavigationProp<ParamListBase>).navigate(
-        node.route,
-        node.routeParams,
-      )
+          node.route,
+          node.routeParams,
+        )
       : comingSoon(node.titleKey);
 
   const openList = (code: string) =>
@@ -141,9 +195,9 @@ export const ModuleHomeScreen: React.FC<{ config: ModuleHomeConfig }> = ({
     const target = reportRoute(link.id, link.filter);
     return target
       ? (navigation as unknown as NavigationProp<ParamListBase>).navigate(
-        target.name,
-        target.params,
-      )
+          target.name,
+          target.params,
+        )
       : comingSoon(link.titleKey);
   };
 
@@ -175,103 +229,88 @@ export const ModuleHomeScreen: React.FC<{ config: ModuleHomeConfig }> = ({
         </Text>
         <Text style={styles.heroHint}>
           {t(
-            section.flow.length
+            showDashboard
+              ? 'dashboard.moduleOverviewHint'
+              : section.flow.length
               ? 'cashBank.home.hint'
               : 'reports.hub.moduleReportsHint',
           )}
         </Text>
       </View>
 
-      {config.tabs ? (
-        <View style={styles.tabs} accessibilityRole="tablist">
-          {config.tabs.map((tab, i) => {
-            const active = i === tabIndex;
-            return (
-              <Pressable
-                key={tab.key}
-                onPress={() => setTabIndex(i)}
-                style={[styles.tab, active && styles.tabActive]}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: active }}
-              >
-                <Text style={[styles.tabText, active && styles.tabTextActive]}>
-                  {t(tab.titleKey)}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+      {tabItems ? (
+        <SegmentedTabs
+          tabs={tabItems}
+          index={tabIndex}
+          onChange={setTabIndex}
+          style={styles.tabs}
+        />
       ) : null}
 
-      {section.flow.length ? (
-        <>
-          <SectionHeader title={t(config.flowTitleKey)} icon={Workflow} />
-          <FlowGrid
-            nodes={nodes}
-            counts={counts}
-            loading={loading}
-            caption={t('cashBank.home.vouchersThisMonth')}
-            onOpenCode={openList}
-            onTool={openTool}
-          />
-        </>
-      ) : null}
+      <Animated.View style={contentStyle}>
+        {Dashboard && showDashboard ? <Dashboard /> : null}
+        {!showDashboard && section.flow.length ? (
+          <>
+            <SectionHeader title={t(config.flowTitleKey)} icon={Workflow} />
+            <FlowGrid
+              nodes={nodes}
+              counts={counts}
+              loading={loading}
+              caption={t('cashBank.home.vouchersThisMonth')}
+              onOpenCode={openList}
+              onTool={openTool}
+            />
+          </>
+        ) : null}
 
-      <SectionHeader title={t('cashBank.home.reports')} icon={BookOpenText} />
-      <Card>
-        {section.reports.map((r, i) => (
-          <LinkRow
-            key={r.id}
-            title={t(r.titleKey)}
-            icon={r.icon}
-            color={colors.info}
-            tint={colors.infoLight}
-            last={i === section.reports.length - 1}
-            onPress={() => openReport(r)}
-          />
-        ))}
-      </Card>
+        {showDashboard ? null : (
+          <>
+            <SectionHeader
+              title={t('cashBank.home.reports')}
+              icon={BookOpenText}
+            />
+            <Card>
+              {section.reports.map((r, i) => (
+                <LinkRow
+                  key={r.id}
+                  title={t(r.titleKey)}
+                  icon={r.icon}
+                  color={colors.info}
+                  tint={colors.infoLight}
+                  last={i === section.reports.length - 1}
+                  onPress={() => openReport(r)}
+                />
+              ))}
+            </Card>
 
-      {categories.length ? (
-        <>
-          <SectionHeader
-            title={t('cashBank.home.categories')}
-            icon={FolderOpen}
-          />
-          <Card>
-            {categories.map((c, i) => (
-              <LinkRow
-                key={c.id}
-                title={t(c.titleKey)}
-                icon={c.icon}
-                last={i === categories.length - 1}
-                onPress={() => openCategory(c.id, c.titleKey)}
-              />
-            ))}
-          </Card>
-        </>
-      ) : null}
+            {categories.length ? (
+              <>
+                <SectionHeader
+                  title={t('cashBank.home.categories')}
+                  icon={FolderOpen}
+                />
+                <Card>
+                  {categories.map((c, i) => (
+                    <LinkRow
+                      key={c.id}
+                      title={t(c.titleKey)}
+                      icon={c.icon}
+                      last={i === categories.length - 1}
+                      onPress={() => openCategory(c.id, c.titleKey)}
+                    />
+                  ))}
+                </Card>
+              </>
+            ) : null}
+          </>
+        )}
+      </Animated.View>
     </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
-  tabs: {
-    flexDirection: 'row',
-    marginTop: spacing.lg,
-    padding: 3,
-    borderRadius: radius.md,
-    backgroundColor: colors.border,
-  },
-  tab: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: spacing.sm,
-    borderRadius: radius.sm,
-  },
-  tabActive: { backgroundColor: colors.surface },
-  tabText: { fontSize: 14, color: colors.textSecondary, fontWeight: '500' },
-  tabTextActive: { color: colors.primaryDark, fontWeight: '700' },
+  tabs: { marginTop: spacing.lg },
   content: { padding: spacing.lg, paddingBottom: spacing.xxl },
   hero: {
     backgroundColor: colors.primaryDark,

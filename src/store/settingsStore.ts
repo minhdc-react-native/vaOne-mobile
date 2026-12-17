@@ -21,7 +21,10 @@ export const useSettingsStore = create<SettingsState>()(
       },
       applyLanguage: async () => {
         const lang = get().language ?? DEFAULT_LANGUAGE;
-        await i18n.changeLanguage(lang);
+        // changeLanguage luôn phát 'languageChanged' (mọi useTranslation render lại) -> bỏ qua khi không đổi
+        if (i18n.language !== lang) {
+          await i18n.changeLanguage(lang);
+        }
       },
     }),
     {

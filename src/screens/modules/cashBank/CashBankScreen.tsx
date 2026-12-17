@@ -35,7 +35,14 @@ import {
   VoucherCode,
   voucherViewPermission,
 } from './cashBankConfig';
-import { Card, FlowTile, LinkRow, SectionHeader } from '@/components/common';
+import {
+  Card,
+  FlowTile,
+  LinkRow,
+  SectionHeader,
+  SegmentedTabs,
+} from '@/components/common';
+import { CashBankDashboard } from './dashboard/CashBankDashboard';
 import { openCategory as openCategoryScreen } from '@/screens/categories';
 import { reportRoute } from '@/screens/reports';
 
@@ -43,7 +50,8 @@ type Props = CashBankScreenProps<'CashBankHome'>;
 
 /**
  * Phân hệ: Tiền mặt - tiền gửi (tab "Nghiệp vụ" của web)
- * Luồng nghiệp vụ -> Báo cáo -> Danh mục, sắp xếp dọc cho màn hình điện thoại.
+ * 2 tab: "Tổng quan" (dashboard thống kê) và "Nghiệp vụ"
+ * (Luồng nghiệp vụ -> Báo cáo -> Danh mục, sắp xếp dọc cho màn hình điện thoại).
  */
 export const CashBankScreen: React.FC<Props> = ({ navigation }) => {
   const { t } = useTranslation();
@@ -71,6 +79,15 @@ export const CashBankScreen: React.FC<Props> = ({ navigation }) => {
     year,
   );
   const [refreshing, setRefreshing] = useState(false);
+  const [tabIndex, setTabIndex] = useState(0);
+  const tabs = useMemo(
+    () => [
+      { key: 'overview', label: t('cashBank.home.tabOverview') },
+      { key: 'operations', label: t('cashBank.home.tabOperations') },
+    ],
+    [t],
+  );
+  const overview = tabIndex === 0;
 
   const now = new Date();
   const monthLabel = t('cashBank.home.month', {
@@ -191,47 +208,74 @@ export const CashBankScreen: React.FC<Props> = ({ navigation }) => {
         <Text style={styles.heroUnit} numberOfLines={1}>
           {orgUnit ? `${orgUnit.code} - ${orgUnit.name}` : ''}
         </Text>
-        <Text style={styles.heroHint}>{t('cashBank.home.hint')}</Text>
+        <Text style={styles.heroHint}>
+          {t(overview ? 'cashBank.home.overviewHint' : 'cashBank.home.hint')}
+        </Text>
       </View>
 
-      {renderGroup('cashBank.home.cash', Banknote, ['PTT', 'PCT'], TOOLS.cash)}
-      {renderGroup('cashBank.home.bank', Landmark, ['GBC', 'GBN'], TOOLS.bank)}
-      {renderGroup('cashBank.home.other', Coins, [], TOOLS.other)}
+      <SegmentedTabs
+        tabs={tabs}
+        index={tabIndex}
+        onChange={setTabIndex}
+        style={styles.tabs}
+      />
 
-      <SectionHeader title={t('cashBank.home.reports')} icon={BookOpenText} />
-      <Card>
-        {REPORTS.map((r, i) => (
-          <LinkRow
-            key={r.id}
-            title={t(r.titleKey)}
-            icon={r.icon}
-            color={colors.info}
-            tint={colors.infoLight}
-            last={i === REPORTS.length - 1}
-            onPress={() => openReport(r)}
-          />
-        ))}
-      </Card>
-
-      {categories.length ? (
+      {overview ? <CashBankDashboard /> : null}
+      {overview ? null : (
         <>
+          {renderGroup(
+            'cashBank.home.cash',
+            Banknote,
+            ['PTT', 'PCT'],
+            TOOLS.cash,
+          )}
+          {renderGroup(
+            'cashBank.home.bank',
+            Landmark,
+            ['GBC', 'GBN'],
+            TOOLS.bank,
+          )}
+          {renderGroup('cashBank.home.other', Coins, [], TOOLS.other)}
+
           <SectionHeader
-            title={t('cashBank.home.categories')}
-            icon={FolderOpen}
+            title={t('cashBank.home.reports')}
+            icon={BookOpenText}
           />
           <Card>
-            {categories.map((c, i) => (
+            {REPORTS.map((r, i) => (
               <LinkRow
-                key={c.id}
-                title={t(c.titleKey)}
-                icon={c.icon}
-                last={i === categories.length - 1}
-                onPress={() => openCategory(c.id, c.titleKey)}
+                key={r.id}
+                title={t(r.titleKey)}
+                icon={r.icon}
+                color={colors.info}
+                tint={colors.infoLight}
+                last={i === REPORTS.length - 1}
+                onPress={() => openReport(r)}
               />
             ))}
           </Card>
+
+          {categories.length ? (
+            <>
+              <SectionHeader
+                title={t('cashBank.home.categories')}
+                icon={FolderOpen}
+              />
+              <Card>
+                {categories.map((c, i) => (
+                  <LinkRow
+                    key={c.id}
+                    title={t(c.titleKey)}
+                    icon={c.icon}
+                    last={i === categories.length - 1}
+                    onPress={() => openCategory(c.id, c.titleKey)}
+                  />
+                ))}
+              </Card>
+            </>
+          ) : null}
         </>
-      ) : null}
+      )}
     </ScrollView>
   );
 };
@@ -255,6 +299,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginTop: spacing.sm,
   },
+  tabs: { marginTop: spacing.lg },
   tiles: { flexDirection: 'row', gap: spacing.md },
   toolCard: { marginTop: spacing.md },
 });

@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   allRowActive: {
-    borderColor: colors.primary,
+    borderColor: colors.primaryBorder,
     backgroundColor: colors.primaryLight,
   },
   allText: { fontSize: 15, color: colors.text },
@@ -237,7 +237,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  optionCurrent: { borderColor: colors.primary },
+  optionCurrent: { borderColor: colors.primaryBorder },
   optionActive: {
     backgroundColor: colors.primary,
     borderColor: colors.primary,

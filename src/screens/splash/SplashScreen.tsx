@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { ensureValidToken } from '@/services/api/client';
 import { useAuthStore } from '@/store/authStore';
 import { useSettingsStore } from '@/store/settingsStore';
+import { useSecurityStore } from '@/store/securityStore';
 import { AppLogo } from '@/components/common/AppLogo';
+import { WaveHeader } from '@/components/common/WaveHeader';
 import { colors, spacing } from '@/theme';
 import { delay } from '@/utils/delay';
 import { waitForHydration } from '@/utils/hydration';
@@ -27,7 +29,10 @@ const STEPS: SplashStep[] = [
       await Promise.all([
         waitForHydration(useAuthStore as any),
         waitForHydration(useSettingsStore as any),
+        waitForHydration(useSecurityStore as any),
       ]);
+      // Đã bật khóa ứng dụng -> khóa ngay khi mở app (màn khóa hiện sau splash)
+      useSecurityStore.getState().lock();
     },
   },
   {
@@ -52,6 +57,18 @@ const STEPS: SplashStep[] = [
 ];
 
 const MIN_STEP_DURATION = 450;
+/** Một bước chạy quá lâu (mạng treo...) thì bỏ qua để không kẹt ở splash; bước đó vẫn chạy nền */
+const MAX_STEP_DURATION = 8000;
+
+const withTimeout = (task: Promise<void>, ms: number, key: string) =>
+  Promise.race([
+    task,
+    delay(ms).then(() => {
+      throw new Error(`timeout after ${ms}ms (${key})`);
+    }),
+  ]);
+/** Chiều cao sóng mép trên (không tính thanh trạng thái) */
+const SPLASH_WAVE_HEIGHT = 140;
 
 interface Props {
   onFinish: () => void;
@@ -64,6 +81,9 @@ const SplashScreen: React.FC<Props> = ({ onFinish }) => {
   const progress = useRef(new Animated.Value(0)).current;
   const logoScale = useRef(new Animated.Value(0.6)).current;
   const logoOpacity = useRef(new Animated.Value(0)).current;
+  // Các bước chỉ chạy 1 lần khi mount: onFinish đổi (cha render lại) không được chạy lại từ đầu
+  const onFinishRef = useRef(onFinish);
+  onFinishRef.current = onFinish;
 
   useEffect(() => {
     Animated.parallel([
@@ -87,7 +107,10 @@ const SplashScreen: React.FC<Props> = ({ onFinish }) => {
         }
         setStepIndex(i);
         try {
-          await Promise.all([STEPS[i].run(), delay(MIN_STEP_DURATION)]);
+          await Promise.all([
+            withTimeout(STEPS[i].run(), MAX_STEP_DURATION, STEPS[i].key),
+            delay(MIN_STEP_DURATION),
+          ]);
         } catch (e) {
           console.warn(`[Splash] step ${STEPS[i].key} failed`, e);
         }
@@ -101,13 +124,13 @@ const SplashScreen: React.FC<Props> = ({ onFinish }) => {
       if (!cancelled) {
         setDone(true);
         await delay(300);
-        onFinish();
+        onFinishRef.current();
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [logoOpacity, logoScale, onFinish, progress]);
+  }, [logoOpacity, logoScale, progress]);
 
   const width = progress.interpolate({
     inputRange: [0, 1],
@@ -116,6 +139,7 @@ const SplashScreen: React.FC<Props> = ({ onFinish }) => {
 
   return (
     <View style={styles.container}>
+      <WaveHeader height={SPLASH_WAVE_HEIGHT} />
       <Animated.View
         style={[
           styles.logoWrap,

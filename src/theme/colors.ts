@@ -3,6 +3,8 @@ export const colors = {
   primary: '#E11C2A',
   primaryDark: '#B5121E', // trạng thái nhấn, header đậm
   primaryLight: '#FDECEE', // nền mục đang chọn, badge, ô icon
+  // Viền ô nhập đang focus / thẻ đang chọn: đỏ nhạt hơn primary (~70%)
+  primaryBorder: '#f57c84',
   secondary: '#1F2937', // xám đậm trung tính, đi kèm màu đỏ
 
   success: '#2E7D32',

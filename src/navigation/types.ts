@@ -103,8 +103,9 @@ export type RootStackParamList = {
   Splash: undefined;
   Login: undefined;
   SelectCompany: undefined;
-  SelectOrgUnit: undefined;
   Main: NavigatorScreenParams<DrawerParamList>;
+  /** Cài đặt ứng dụng (khóa ứng dụng, đổi mật khẩu...) */
+  Settings: undefined;
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> =

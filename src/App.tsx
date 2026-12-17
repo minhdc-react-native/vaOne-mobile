@@ -7,6 +7,11 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { RootNavigator } from '@/navigation/RootNavigator';
 import { AppAlertHost } from '@/components/common/AppAlertHost';
 import { queryClient } from '@/services/queryClient';
+import { initQueryCacheReset } from '@/services/queryCacheReset';
+import { useAuthStore } from '@/store/authStore';
+
+// Giống web (main.tsx): đăng xuất / đổi user -> xoá cache dữ liệu của phiên trước
+initQueryCacheReset(useAuthStore, queryClient);
 
 const App: React.FC = () => (
   <GestureHandlerRootView style={styles.root}>
