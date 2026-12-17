@@ -35,11 +35,11 @@ export type BiometryType = Keychain.BIOMETRY_TYPE;
 export type LockResult =
   | 'ok'
   | 'cancel'
-  /** Sai quá nhiều lần, hệ điều hành tạm khóa sinh trắc học */
+  /** Sai quá nhiều lần, hệ điều hành khóa sinh trắc học -> phải đăng nhập lại */
   | 'lockout'
-  /** Máy chưa đặt mật mã / chưa đăng ký sinh trắc học */
+  /** Máy chưa đăng ký sinh trắc học */
   | 'unavailable'
-  /** Mất khóa (VD: đã tắt mật mã máy trên iOS) -> phải đăng nhập lại */
+  /** Mất khóa (đã thêm / xóa vân tay, khuôn mặt; đã tắt mật mã máy) -> phải đăng nhập lại */
   | 'missing'
   | 'error';
 
@@ -62,6 +62,9 @@ const toResult = (e: any): LockResult => {
     case C.BIOMETRIC_NOT_ENROLLED:
     case C.BIOMETRIC_UNAVAILABLE:
       return 'unavailable';
+    // BIOMETRY_CURRENT_SET: đổi sinh trắc học trên máy làm khóa mất hiệu lực
+    case C.AUTH_INVALIDATED:
+      return 'missing';
     default:
       if (__DEV__) {
         console.warn('[appLock]', e?.code, e?.message);
@@ -74,20 +77,20 @@ const randomSecret = () =>
   `${Date.now().toString(36)}.${Math.random().toString(36).slice(2)}`;
 
 export const appLock = {
-  /** Loại sinh trắc học (null = không có) và máy có thể khóa được không (sinh trắc học hoặc mật mã) */
+  /** Loại sinh trắc học đang đăng ký (null = không có -> chỉ dùng được mã PIN của app) */
   async availability(): Promise<{
     biometry: BiometryType | null;
     available: boolean;
   }> {
-    const [biometry, passcode] = await Promise.all([
-      Keychain.getSupportedBiometryType().catch(() => null),
-      Keychain.isPasscodeAuthAvailable().catch(() => false),
-    ]);
-    return { biometry, available: !!biometry || passcode };
+    const biometry = await Keychain.getSupportedBiometryType().catch(
+      () => null,
+    );
+    return { biometry, available: !!biometry };
   },
 
   /**
-   * Xác thực chủ máy: đọc khóa được bảo vệ bởi sinh trắc học / mật mã máy.
+   * Xác thực chủ máy: đọc khóa được bảo vệ bởi sinh trắc học đang đăng ký.
+   * Không có đường dự phòng bằng mật mã máy (người biết mật mã máy không mở được app).
    * Đọc được = hệ điều hành đã xác thực, không chỉ là cờ trong JS.
    */
   async unlock(prompt: LockPrompt): Promise<LockResult> {
@@ -109,13 +112,16 @@ export const appLock = {
     }
   },
 
-  /** Tạo khóa và xác thực ngay (người bật phải là chủ máy) */
+  /**
+   * Tạo khóa và xác thực ngay (người bật phải là chủ máy).
+   * BIOMETRY_CURRENT_SET: thêm / xóa vân tay, khuôn mặt trên máy -> khóa mất hiệu lực.
+   */
   async enable(prompt: LockPrompt): Promise<LockResult> {
     try {
       // Android (AES-GCM có xác thực): bước ghi đã hiện hộp thoại xác thực
       const saved = await Keychain.setGenericPassword('lock', randomSecret(), {
         service: LOCK_SERVICE,
-        accessControl: Keychain.ACCESS_CONTROL.BIOMETRY_ANY_OR_DEVICE_PASSCODE,
+        accessControl: Keychain.ACCESS_CONTROL.BIOMETRY_CURRENT_SET,
         accessible: Keychain.ACCESSIBLE.WHEN_PASSCODE_SET_THIS_DEVICE_ONLY,
         storage: Keychain.STORAGE_TYPE.AES_GCM,
         authenticationPrompt: prompt,

@@ -136,5 +136,7 @@ export { default as FileBarChart } from 'lucide-react-native/icons/file-bar-char
 export { default as ScanFace } from 'lucide-react-native/icons/scan-face';
 export { default as Fingerprint } from 'lucide-react-native/icons/fingerprint-pattern';
 export { default as LockKeyhole } from 'lucide-react-native/icons/lock-keyhole';
+export { default as RectangleEllipsis } from 'lucide-react-native/icons/rectangle-ellipsis';
+export { default as Delete } from 'lucide-react-native/icons/delete';
 export { default as Key } from 'lucide-react-native/icons/key';
 export { default as RotateCcwKey } from 'lucide-react-native/icons/rotate-ccw-key';

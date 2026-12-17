@@ -8,10 +8,15 @@ import { RootNavigator } from '@/navigation/RootNavigator';
 import { AppAlertHost } from '@/components/common/AppAlertHost';
 import { queryClient } from '@/services/queryClient';
 import { initQueryCacheReset } from '@/services/queryCacheReset';
+import { initPinSessionGuard } from '@/services/pinSessionGuard';
+import { appPin } from '@/services/appPin';
 import { useAuthStore } from '@/store/authStore';
+import { useSecurityStore } from '@/store/securityStore';
 
 // Giống web (main.tsx): đăng xuất / đổi user -> xoá cache dữ liệu của phiên trước
 initQueryCacheReset(useAuthStore, queryClient);
+// Mã PIN gắn với phiên: đăng xuất / đổi user -> xóa mã, tắt khóa PIN
+initPinSessionGuard(useAuthStore, useSecurityStore.getState, appPin.clear);
 
 const App: React.FC = () => (
   <GestureHandlerRootView style={styles.root}>

@@ -1,7 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
+import { AppState } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { appLock, type BiometryType, type LockPrompt } from '@/services/secureStore';
-import { Fingerprint, ScanFace, LockKeyhole, type IconType } from '@/theme/icons';
+import {
+  appLock,
+  type BiometryType,
+  type LockPrompt,
+} from '@/services/secureStore';
+import { Fingerprint, ScanFace, type IconType } from '@/theme/icons';
 
 const FACE_TYPES = new Set<string>(['FaceID', 'Face', 'OpticID', 'Iris']);
 
@@ -14,21 +19,30 @@ export function useBiometry() {
     loaded: boolean;
   }>({ biometry: null, available: false, loaded: false });
 
+  // Đọc lại khi quay về app (người dùng vừa đăng ký Face ID / vân tay trong Cài đặt máy)
   useEffect(() => {
     let alive = true;
-    appLock.availability().then(r => {
-      if (alive) {
-        setState({ ...r, loaded: true });
+    const load = () =>
+      appLock.availability().then(r => {
+        if (alive) {
+          setState({ ...r, loaded: true });
+        }
+      });
+    load();
+    const sub = AppState.addEventListener('change', next => {
+      if (next === 'active') {
+        load();
       }
     });
     return () => {
       alive = false;
+      sub.remove();
     };
   }, []);
 
-  const label = t(`security.biometry.${state.biometry ?? 'passcode'}`);
+  const label = t(`security.biometry.${state.biometry ?? 'none'}`);
   const Icon: IconType = !state.biometry
-    ? LockKeyhole
+    ? ScanFace
     : FACE_TYPES.has(state.biometry)
     ? ScanFace
     : Fingerprint;
