@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { ensureValidToken } from '@/services/api/client';
-import { useAuthStore } from '@/store/authStore';
+import { selectIsLoggedIn, useAuthStore } from '@/store/authStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useSecurityStore } from '@/store/securityStore';
 import { AppLogo } from '@/components/common/AppLogo';
@@ -31,8 +31,11 @@ const STEPS: SplashStep[] = [
         waitForHydration(useSettingsStore as any),
         waitForHydration(useSecurityStore as any),
       ]);
-      // Đã bật khóa ứng dụng -> khóa ngay khi mở app (màn khóa hiện sau splash)
-      useSecurityStore.getState().lock();
+      // Đã đăng nhập từ trước + bật khóa ứng dụng -> khóa ngay khi mở app
+      // (màn khóa hiện sau splash). Chưa đăng nhập: không hỏi, đăng nhập mới cũng không hỏi.
+      if (selectIsLoggedIn(useAuthStore.getState())) {
+        useSecurityStore.getState().lock();
+      }
     },
   },
   {

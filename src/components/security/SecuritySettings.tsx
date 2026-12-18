@@ -6,6 +6,7 @@ import { BottomSheet } from '@/components/common/BottomSheet';
 import { appAlert } from '@/components/common/appAlert';
 import { appLock } from '@/services/secureStore';
 import { appPin } from '@/services/appPin';
+import { useAuthStore } from '@/store/authStore';
 import {
   LOCK_TIMEOUT_OPTIONS,
   type LockTimeout,
@@ -31,6 +32,8 @@ export const SecuritySettings: React.FC<{ last?: boolean }> = ({ last }) => {
   const lockTimeout = useSecurityStore(s => s.lockTimeout);
   const setLockEnabled = useSecurityStore(s => s.setLockEnabled);
   const setLockTimeout = useSecurityStore(s => s.setLockTimeout);
+  const setPinOwner = useSecurityStore(s => s.setPinOwner);
+  const userId = useAuthStore(s => s.user?.id ?? null);
   const setAuthenticating = useSecurityStore(s => s.setAuthenticating);
   const { label, Icon, available, loaded } = useBiometry();
   const prompt = useLockPrompt('security.enablePrompt');
@@ -56,6 +59,7 @@ export const SecuritySettings: React.FC<{ last?: boolean }> = ({ last }) => {
     setBusy(false);
     if (res === 'ok') {
       setLockEnabled(true, 'biometric');
+      setPinOwner(null);
       await appPin.clear();
     } else if (res === 'unavailable') {
       appAlert.warning(
@@ -94,6 +98,7 @@ export const SecuritySettings: React.FC<{ last?: boolean }> = ({ last }) => {
     });
     if (ok) {
       setLockEnabled(false);
+      setPinOwner(null);
       await appPin.clear();
     }
   };
@@ -112,6 +117,8 @@ export const SecuritySettings: React.FC<{ last?: boolean }> = ({ last }) => {
   const onPinSaved = () => {
     setPinDialog(null);
     setLockEnabled(true, 'pin');
+    // Mã giữ qua đăng xuất, chỉ xóa khi user khác đăng nhập (`pinSessionGuard`)
+    setPinOwner(userId);
   };
 
   const pick = (value: LockTimeout) => {

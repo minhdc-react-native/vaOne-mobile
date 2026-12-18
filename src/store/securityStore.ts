@@ -19,6 +19,8 @@ interface SecurityState {
   lockEnabled: boolean;
   lockMethod: LockMethod;
   lockTimeout: LockTimeout;
+  /** User đã đặt mã PIN (mã giữ qua đăng xuất; user khác đăng nhập thì xóa) */
+  pinOwner: string | null;
   /** Đang khóa (không lưu: mở app lại luôn tính từ cấu hình) */
   locked: boolean;
   /** Đang hiện hộp thoại xác thực của hệ điều hành (app chuyển inactive, không được tính là ra nền) */
@@ -26,6 +28,7 @@ interface SecurityState {
   /** Bật khóa bằng `method`, hoặc tắt khóa (`enabled = false`) */
   setLockEnabled: (enabled: boolean, method?: LockMethod) => void;
   setLockTimeout: (timeout: LockTimeout) => void;
+  setPinOwner: (userId: string | null) => void;
   setAuthenticating: (value: boolean) => void;
   lock: () => void;
   unlock: () => void;
@@ -37,6 +40,7 @@ export const useSecurityStore = create<SecurityState>()(
       lockEnabled: false,
       lockMethod: 'biometric',
       lockTimeout: 60,
+      pinOwner: null,
       locked: false,
       authenticating: false,
       setLockEnabled: (lockEnabled, method) =>
@@ -46,6 +50,7 @@ export const useSecurityStore = create<SecurityState>()(
             : { lockEnabled, locked: false },
         ),
       setLockTimeout: lockTimeout => set({ lockTimeout }),
+      setPinOwner: pinOwner => set({ pinOwner }),
       setAuthenticating: authenticating => set({ authenticating }),
       lock: () => set(s => (s.lockEnabled ? { locked: true } : s)),
       unlock: () => set({ locked: false }),
@@ -57,6 +62,7 @@ export const useSecurityStore = create<SecurityState>()(
         lockEnabled: s.lockEnabled,
         lockMethod: s.lockMethod,
         lockTimeout: s.lockTimeout,
+        pinOwner: s.pinOwner,
       }),
     },
   ),

@@ -1,7 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { appAlert } from '@/components/common/appAlert';
 import { appPin } from '@/services/appPin';
 import { authService } from '@/services/authService';
 import { useSecurityStore } from '@/store/securityStore';
@@ -10,19 +15,33 @@ import { colors, spacing } from '@/theme';
 import { MAX_PIN_ATTEMPTS, PIN_LENGTH } from '@/utils/pinUtils';
 import { PinDots, PinKeypad, type PinTone } from './PinPad';
 
-type Status = 'idle' | 'checking' | 'wrong' | 'ok' | 'lockedOut' | 'missing';
+type Status =
+  | 'idle'
+  | 'checking'
+  | 'wrong'
+  | 'error'
+  | 'ok'
+  | 'lockedOut'
+  | 'missing'
+  | 'confirmForgot';
 
 /**
  * Mở khóa bằng mã PIN ứng dụng (phần dưới của màn khóa).
- * Sai `MAX_PIN_ATTEMPTS` lần -> mã bị xóa, báo rồi đăng xuất.
- * Đăng xuất làm `pinSessionGuard` tắt khóa PIN; không tắt trước khi đăng xuất
- * xong để nội dung app không lộ ra trong lúc chờ API.
+ * Sai `MAX_PIN_ATTEMPTS` lần -> mã bị xóa, báo rồi đăng xuất (đăng xuất thường
+ * thì mã vẫn giữ). Mã đã xóa nên lần sau `pinSessionGuard` tắt khóa PIN khi
+ * đăng nhập lại; không tắt trước khi đăng xuất xong để nội dung app không lộ
+ * ra trong lúc chờ API.
+ *
+ * Không dùng `appAlert` ở đây: màn khóa là `<Modal>`, iOS không hiện được
+ * Modal của `AppAlertHost` (gắn ở gốc) đè lên -> mọi thông báo / xác nhận
+ * hiện ngay trong màn khóa.
  */
 export const PinUnlock: React.FC<{ keySize: number }> = ({ keySize }) => {
   const { t } = useTranslation();
   const [pin, setPin] = useState('');
   const [status, setStatus] = useState<Status>('idle');
   const [remaining, setRemaining] = useState(MAX_PIN_ATTEMPTS);
+  const [loggingOut, setLoggingOut] = useState(false);
   const busy = useRef(false);
   const pinRef = useRef('');
   const updatePin = useCallback((value: string) => {
@@ -42,19 +61,15 @@ export const PinUnlock: React.FC<{ keySize: number }> = ({ keySize }) => {
     };
   }, []);
 
-  const logout = useCallback(async () => {
-    await appPin.clear();
+  const logout = async () => {
+    if (loggingOut) {
+      return;
+    }
+    setLoggingOut(true);
+    await appPin.clear().catch(() => {});
+    // Đăng xuất xong AppLockGate tự gỡ màn khóa (component này bị gỡ theo)
     await authService.logout();
-  }, []);
-
-  const onLockedOut = useCallback(() => {
-    appAlert.alert(
-      t('security.pin.lockedOutTitle'),
-      t('security.pin.lockedOut', { count: MAX_PIN_ATTEMPTS }),
-      [{ text: t('security.pin.relogin'), onPress: logout }],
-      { type: 'error', cancelable: false },
-    );
-  }, [t, logout]);
+  };
 
   const submit = useCallback(
     async (value: string) => {
@@ -63,8 +78,7 @@ export const PinUnlock: React.FC<{ keySize: number }> = ({ keySize }) => {
       busy.current = false;
       if (!res) {
         updatePin('');
-        setStatus('idle');
-        appAlert.error(t('security.unavailableTitle'), t('security.error'));
+        setStatus('error');
         return;
       }
       switch (res.status) {
@@ -80,14 +94,13 @@ export const PinUnlock: React.FC<{ keySize: number }> = ({ keySize }) => {
         case 'lockedOut':
           updatePin('');
           setStatus('lockedOut');
-          onLockedOut();
           return;
         case 'missing':
           updatePin('');
           setStatus('missing');
       }
     },
-    [t, onLockedOut, updatePin],
+    [updatePin],
   );
 
   const onDigit = useCallback(
@@ -112,35 +125,35 @@ export const PinUnlock: React.FC<{ keySize: number }> = ({ keySize }) => {
     }
   }, [updatePin]);
 
-  const onForgot = async () => {
-    if (status === 'missing' || status === 'lockedOut') {
-      await logout();
+  const onForgot = () => {
+    if (busy.current || status === 'checking' || status === 'ok') {
       return;
     }
-    const ok = await appAlert.confirm({
-      title: t('security.pin.forgotTitle'),
-      message: t('security.pin.forgotConfirm'),
-      confirmText: t('common.logout'),
-      cancelText: t('common.cancel'),
-      destructive: true,
-    });
-    if (ok) {
-      await logout();
-    }
+    updatePin('');
+    setStatus('confirmForgot');
   };
 
   const blocked = status === 'missing' || status === 'lockedOut';
+  const confirming = status === 'confirmForgot';
   const tone: PinTone =
-    status === 'ok' ? 'success' : status === 'wrong' ? 'error' : 'default';
+    status === 'ok'
+      ? 'success'
+      : status === 'wrong' || status === 'error'
+        ? 'error'
+        : 'default';
   const message =
     status === 'wrong'
       ? t('security.pin.wrong', { count: remaining })
-      : status === 'missing'
-      ? t('security.pin.missing')
-      : status === 'lockedOut'
-      ? t('security.pin.lockedOutTitle')
-      : t('security.pin.enter');
-  const isError = status === 'wrong' || blocked;
+      : status === 'error'
+        ? t('security.error')
+        : status === 'missing'
+          ? t('security.pin.missing')
+          : status === 'lockedOut'
+            ? t('security.pin.lockedOut', { count: MAX_PIN_ATTEMPTS })
+            : confirming
+              ? t('security.pin.forgotConfirm')
+              : t('security.pin.enter');
+  const isError = status === 'wrong' || status === 'error' || blocked;
 
   return (
     <View style={styles.root}>
@@ -152,7 +165,7 @@ export const PinUnlock: React.FC<{ keySize: number }> = ({ keySize }) => {
       >
         {message}
       </Text>
-      {blocked ? (
+      {blocked || confirming ? (
         <View style={styles.flex} />
       ) : (
         <View style={styles.keypad}>
@@ -165,17 +178,59 @@ export const PinUnlock: React.FC<{ keySize: number }> = ({ keySize }) => {
         </View>
       )}
       <View style={styles.flex} />
-      <Pressable
-        onPress={onForgot}
-        style={({ pressed }) => [styles.forgot, pressed && styles.pressed]}
-        hitSlop={8}
-        accessibilityRole="button"
-      >
-        <LogOut size={18} color={colors.danger} />
-        <Text style={styles.forgotText}>
-          {blocked ? t('common.logout') : t('security.pin.forgot')}
-        </Text>
-      </Pressable>
+      {confirming ? (
+        <View style={styles.actions}>
+          <Pressable
+            onPress={() => setStatus('idle')}
+            disabled={loggingOut}
+            style={({ pressed }) => [
+              styles.action,
+              styles.cancel,
+              pressed && styles.pressed,
+            ]}
+            accessibilityRole="button"
+          >
+            <Text style={styles.cancelText}>{t('common.cancel')}</Text>
+          </Pressable>
+          <Pressable
+            onPress={logout}
+            disabled={loggingOut}
+            style={({ pressed }) => [
+              styles.action,
+              styles.danger,
+              pressed && styles.pressed,
+            ]}
+            accessibilityRole="button"
+          >
+            {loggingOut ? (
+              <ActivityIndicator color={colors.textOnPrimary} />
+            ) : (
+              <Text style={styles.dangerText}>{t('common.logout')}</Text>
+            )}
+          </Pressable>
+        </View>
+      ) : (
+        <Pressable
+          onPress={blocked ? logout : onForgot}
+          disabled={loggingOut}
+          style={({ pressed }) => [styles.forgot, pressed && styles.pressed]}
+          hitSlop={8}
+          accessibilityRole="button"
+        >
+          {loggingOut ? (
+            <ActivityIndicator color={colors.danger} />
+          ) : (
+            <LogOut size={18} color={colors.danger} />
+          )}
+          <Text style={styles.forgotText}>
+            {status === 'lockedOut'
+              ? t('security.pin.relogin')
+              : blocked
+                ? t('common.logout')
+                : t('security.pin.forgot')}
+          </Text>
+        </Pressable>
+      )}
     </View>
   );
 };
@@ -201,4 +256,21 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.6 },
   forgotText: { color: colors.danger, fontSize: 15, fontWeight: '600' },
+  actions: {
+    flexDirection: 'row',
+    alignSelf: 'stretch',
+    gap: spacing.md,
+    paddingHorizontal: spacing.md,
+  },
+  action: {
+    flex: 1,
+    minHeight: 46,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cancel: { backgroundColor: colors.background },
+  cancelText: { color: colors.text, fontSize: 15, fontWeight: '600' },
+  danger: { backgroundColor: colors.danger },
+  dangerText: { color: colors.textOnPrimary, fontSize: 15, fontWeight: '600' },
 });

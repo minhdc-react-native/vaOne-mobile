@@ -15,8 +15,13 @@ import { useSecurityStore } from '@/store/securityStore';
 
 // Giống web (main.tsx): đăng xuất / đổi user -> xoá cache dữ liệu của phiên trước
 initQueryCacheReset(useAuthStore, queryClient);
-// Mã PIN gắn với phiên: đăng xuất / đổi user -> xóa mã, tắt khóa PIN
-initPinSessionGuard(useAuthStore, useSecurityStore.getState, appPin.clear);
+// Mã PIN giữ qua đăng xuất; user khác đăng nhập / mã đã bị xóa -> tắt khóa PIN
+initPinSessionGuard(
+  useAuthStore,
+  useSecurityStore.getState,
+  appPin.clear,
+  appPin.exists,
+);
 
 const App: React.FC = () => (
   <GestureHandlerRootView style={styles.root}>

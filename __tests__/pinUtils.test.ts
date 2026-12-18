@@ -93,33 +93,63 @@ describe('PIN', () => {
 
 describe('initPinSessionGuard', () => {
   const { initPinSessionGuard } = require('../src/services/pinSessionGuard');
-  type L = (s: any, p: any) => void;
-  const setup = (lockMethod: string) => {
-    let listener: L = () => {};
+  type L = (s: any, p: any) => Promise<void>;
+  const setup = (
+    lockMethod: string,
+    pinOwner: string | null = 'a',
+    exists = true,
+  ) => {
+    let listener: L = async () => {};
     const store = {
       subscribe: (l: L) => {
         listener = l;
         return () => {};
       },
     };
-    const sec = { lockEnabled: true, lockMethod, setLockEnabled: jest.fn() };
+    const sec = {
+      lockEnabled: true,
+      lockMethod,
+      pinOwner,
+      setLockEnabled: jest.fn(),
+      setPinOwner: jest.fn(),
+    };
     const clearPin = jest.fn();
-    initPinSessionGuard(store, () => sec, clearPin);
+    initPinSessionGuard(store, () => sec, clearPin, async () => exists);
     return { emit: (s: any, p: any) => listener(s, p), sec, clearPin };
   };
 
-  it('đăng xuất khi đang khóa PIN -> xóa mã, tắt khóa', () => {
+  it('đăng xuất rồi đăng nhập lại đúng user -> giữ mã, giữ khóa', async () => {
     const { emit, sec, clearPin } = setup('pin');
-    emit({ user: { id: 'a' } }, { user: null }); // đăng nhập / nạp phiên: bỏ qua
+    await emit({ user: null }, { user: { id: 'a' } });
+    await emit({ user: { id: 'a' } }, { user: null });
     expect(clearPin).not.toHaveBeenCalled();
-    emit({ user: null }, { user: { id: 'a' } });
+    expect(sec.setLockEnabled).not.toHaveBeenCalled();
+  });
+
+  it('user khác đăng nhập -> xóa mã, tắt khóa', async () => {
+    const { emit, sec, clearPin } = setup('pin');
+    await emit({ user: { id: 'b' } }, { user: null });
     expect(clearPin).toHaveBeenCalledTimes(1);
+    expect(sec.setLockEnabled).toHaveBeenCalledWith(false);
+    expect(sec.setPinOwner).toHaveBeenCalledWith(null);
+  });
+
+  it('mã đã bị xóa (sai 5 lần) -> tắt khóa khi đăng nhập lại', async () => {
+    const { emit, sec } = setup('pin', 'a', false);
+    await emit({ user: { id: 'a' } }, { user: null });
     expect(sec.setLockEnabled).toHaveBeenCalledWith(false);
   });
 
-  it('khóa sinh trắc học giữ nguyên khi đăng xuất', () => {
+  it('mã từ bản cũ chưa có chủ -> gán cho user đăng nhập', async () => {
+    const { emit, sec, clearPin } = setup('pin', null);
+    await emit({ user: { id: 'a' } }, { user: null });
+    expect(clearPin).not.toHaveBeenCalled();
+    expect(sec.setPinOwner).toHaveBeenCalledWith('a');
+  });
+
+  it('khóa sinh trắc học không bị ảnh hưởng', async () => {
     const { emit, sec, clearPin } = setup('biometric');
-    emit({ user: null }, { user: { id: 'a' } });
+    await emit({ user: { id: 'b' } }, { user: null });
     expect(clearPin).not.toHaveBeenCalled();
     expect(sec.setLockEnabled).not.toHaveBeenCalled();
   });
